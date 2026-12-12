@@ -39,7 +39,10 @@ function DashboardLayout() {
     lowStockProducts
   } = useDashboardContext();
 
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(
+    () => window.innerWidth >= 768
+  );
+  const [isCollapsed, setIsCollapsed] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
 
@@ -55,9 +58,15 @@ function DashboardLayout() {
         setSidebarOpen={setSidebarOpen}
         activeMenu={activeMenu}
         navigate={navigate}
+        isCollapsed={isCollapsed}
+        setIsCollapsed={setIsCollapsed}
       />
 
-      <div className="min-h-screen md:ml-[250px]">
+      <div
+        className={`min-h-screen transition-all duration-300 ${
+          sidebarOpen ? (isCollapsed ? "md:ml-[76px]" : "md:ml-[250px]") : ""
+        }`}
+      >
         <Navbar
           sidebarOpen={sidebarOpen}
           setSidebarOpen={setSidebarOpen}

@@ -1,6 +1,6 @@
 
+import { useState } from "react";
 import {
-  LayoutDashboard,
   Store,
   Users,
   CreditCard,
@@ -9,11 +9,11 @@ import {
   BarChart3,
   X,
   ChevronRight,
+  ChevronLeft,
   Building2
 } from "lucide-react";
 
 const menuItems = [
-  { name: "Dashboard", icon: LayoutDashboard, group: "Main" },
   { name: "Company Management", icon: Building2, group: "Main" },
   { name: "Shop Management", icon: Store, group: "Main" },
   { name: "Inventory", icon: Package, group: "Management" },
@@ -42,9 +42,33 @@ function Sidebar({
   sidebarOpen,
   setSidebarOpen,
   activeMenu,
-  navigate
+  navigate,
+  isCollapsed,
+  setIsCollapsed
 }) {
+  const [internalCollapsed, setInternalCollapsed] = useState(false);
+
+  const collapsed =
+    typeof isCollapsed === "boolean" ? isCollapsed : internalCollapsed;
+
+  const toggleCollapsed = () => {
+    if (typeof setIsCollapsed === "function") {
+      setIsCollapsed(v => !v);
+    } else {
+      setInternalCollapsed(v => !v);
+    }
+  };
+
   const groups = ["Main", "Management", "Other"];
+
+  const handleNavigate = menuName => {
+    const route = menuRoutes[menuName] || "/dashboard";
+    navigate(route);
+
+    if (window.innerWidth < 768) {
+      setSidebarOpen(false);
+    }
+  };
 
   return (
     <>
@@ -58,23 +82,44 @@ function Sidebar({
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-[250px] flex-col border-r bg-white transition-transform duration-300 ${
-          sidebarOpen ? "translate-x-0" : "-translate-x-full"
-        }`}
+        className={`fixed inset-y-0 left-0 z-50 flex flex-col border-r bg-white transition-all duration-300 ${
+          collapsed ? "md:w-[76px]" : "w-[250px]"
+        } ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}
       >
-        <div className="flex h-[68px] items-center justify-between border-b px-5">
-          <div className="flex items-center gap-2">
-            <div className="rounded-lg bg-orange-500 p-2 font-bold text-white">
+        <div className="relative flex h-[68px] items-center justify-between border-b px-4">
+          <button
+            type="button"
+            onClick={() => handleNavigate("Dashboard")}
+            className={`flex items-center gap-2 text-left transition hover:opacity-90 ${
+              collapsed ? "md:mx-auto" : ""
+            }`}
+          >
+            <div className="shrink-0 rounded-lg bg-orange-500 px-3 py-2 font-bold text-white">
               S
             </div>
 
-            <div>
-              <h1 className="text-lg font-extrabold">SmartShop</h1>
+            <div className={collapsed ? "md:hidden" : ""}>
+              <h1 className="text-lg font-extrabold text-slate-900">
+                SmartShop
+              </h1>
               <p className="text-[10px] uppercase tracking-widest text-slate-400">
                 Super Admin
               </p>
             </div>
-          </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleCollapsed}
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            className="absolute -right-3.5 top-1/2 hidden h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:bg-orange-500 hover:text-white md:flex"
+          >
+            {collapsed ? (
+              <ChevronRight size={15} />
+            ) : (
+              <ChevronLeft size={15} />
+            )}
+          </button>
 
           <button
             type="button"
@@ -86,10 +131,14 @@ function Sidebar({
           </button>
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-3 py-5">
+        <nav className="flex-1 overflow-y-auto px-3 py-5 md:overflow-visible">
           {groups.map(group => (
             <div key={group} className="mb-6">
-              <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+              <p
+                className={`mb-2 px-3 text-[10px] font-bold uppercase tracking-widest text-slate-400 ${
+                  collapsed ? "md:hidden" : ""
+                }`}
+              >
                 {group}
               </p>
 
@@ -103,26 +152,44 @@ function Sidebar({
                     <button
                       type="button"
                       key={item.name}
-                      onClick={() => {
-                        navigate(menuRoutes[item.name]);
-
-                        if (window.innerWidth < 768) {
-                          setSidebarOpen(false);
-                        }
-                      }}
-                      className={`mb-1 flex w-full items-center gap-3 rounded-lg px-3 py-3 text-sm ${
+                      onClick={() => handleNavigate(item.name)}
+                      className={`group relative mb-1 flex w-full items-center gap-3 rounded-lg px-3 py-3 text-sm transition ${
+                        collapsed ? "md:justify-center md:px-0" : ""
+                      } ${
                         selected
                           ? "bg-orange-50 font-semibold text-orange-600"
                           : "text-slate-600 hover:bg-slate-50"
                       }`}
                     >
-                      <Icon size={18} />
+                      <Icon size={18} className="shrink-0" />
 
-                      <span className="flex-1 text-left">
+                      <span
+                        className={`flex-1 text-left ${
+                          collapsed ? "md:hidden" : ""
+                        }`}
+                      >
                         {item.name}
                       </span>
 
-                      {selected && <ChevronRight size={15} />}
+                      {selected && !collapsed && <ChevronRight size={15} />}
+
+                      {collapsed && (
+                        <span className="pointer-events-none absolute left-full top-1/2 z-50 ml-3.5 hidden -translate-y-1/2 translate-x-1 whitespace-nowrap rounded-lg border border-orange-500/30 bg-[#102b49] px-3 py-1.5 text-xs font-medium tracking-wide opacity-0 shadow-lg shadow-[#102b49]/20 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100 md:block">
+                          <span className="absolute -left-1.5 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rotate-45 border-b border-l border-orange-500/30 bg-[#102b49]" />
+                          <span
+                            className={`flex items-center gap-1.5 ${
+                              selected ? "text-orange-400" : "text-white"
+                            }`}
+                          >
+                            <span
+                              className={`h-1.5 w-1.5 rounded-full ${
+                                selected ? "bg-orange-400" : "bg-slate-400"
+                              }`}
+                            />
+                            {item.name}
+                          </span>
+                        </span>
+                      )}
                     </button>
                   );
                 })}
@@ -130,18 +197,29 @@ function Sidebar({
           ))}
         </nav>
 
-        <div className="border-t p-4">
-          <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-3">
-            <div className="rounded-full bg-orange-100 p-2 text-xs font-bold text-orange-700">
+        <div className="border-t p-3">
+          <div
+            className={`group relative flex items-center gap-3 rounded-xl bg-slate-50 p-2.5 ${
+              collapsed ? "md:justify-center" : ""
+            }`}
+          >
+            <div className="shrink-0 rounded-full bg-orange-100 p-2 text-xs font-bold text-orange-700">
               AU
             </div>
 
-            <div>
-              <p className="text-xs font-bold">Admin User</p>
+            <div className={collapsed ? "md:hidden" : ""}>
+              <p className="text-xs font-bold text-slate-800">Admin User</p>
               <p className="text-[11px] text-slate-500">
                 Super Administrator
               </p>
             </div>
+
+            {collapsed && (
+              <span className="pointer-events-none absolute left-full top-1/2 z-50 ml-3.5 hidden -translate-y-1/2 translate-x-1 whitespace-nowrap rounded-lg border border-orange-500/30 bg-[#102b49] px-3 py-1.5 text-xs font-medium tracking-wide text-white opacity-0 shadow-lg shadow-[#102b49]/20 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100 md:block">
+                <span className="absolute -left-1.5 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rotate-45 border-b border-l border-orange-500/30 bg-[#102b49]" />
+                Admin User
+              </span>
+            )}
           </div>
         </div>
       </aside>
