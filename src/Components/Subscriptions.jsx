@@ -1,5 +1,17 @@
 import { useState, useRef, useEffect } from "react";
-import { Plus, X, Bold, Italic, List, ListOrdered, CreditCard } from "lucide-react";
+import {
+  Plus,
+  Sparkles,
+  CheckCircle2,
+  Trash2,
+  Pencil,
+  X,
+  Bold,
+  Italic,
+  List,
+  ListOrdered,
+  CreditCard
+} from "lucide-react";
 
 const STORAGE_KEY = "smartshop_subscription_plans";
 const INITIAL_FORM = {
@@ -54,6 +66,20 @@ export default function Subscriptions() {
     setError("");
   };
 
+  const openEditModal = (plan) => {
+    setEditingId(plan.id);
+    setFormData({
+      name: plan.name,
+      price: plan.price,
+      billingCycle: plan.billingCycle,
+      tagline: plan.tagline || "",
+      tier: plan.tier,
+      featuresHtml: plan.featuresHtml
+    });
+    setError("");
+    setIsModalOpen(true);
+  };
+
   const applyFormat = (command) => {
     if (!editorRef.current) return;
     editorRef.current.focus();
@@ -101,6 +127,10 @@ export default function Subscriptions() {
     closeModal();
   };
 
+  const handleDeletePlan = (id) => {
+    setPlans((prev) => prev.filter((plan) => plan.id !== id));
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between">
@@ -123,7 +153,7 @@ export default function Subscriptions() {
         </button>
       </div>
 
-      {plans.length === 0 && (
+      {plans.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
           <div className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 text-blue-600">
             <CreditCard className="h-6 w-6" />
@@ -142,6 +172,102 @@ export default function Subscriptions() {
             <Plus className="h-4 w-4" />
             Create First Plan
           </button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {plans.map((plan) => {
+            const isRecommended = plan.tier === "recommended";
+
+            return (
+              <div
+                key={plan.id}
+                className={`group relative flex flex-col justify-between rounded-2xl border p-6 shadow-sm transition-all duration-300 ease-out hover:-translate-y-2 hover:scale-[1.02] hover:shadow-xl ${
+                  isRecommended
+                    ? "border-orange-300 bg-gradient-to-b from-orange-50 to-orange-100/70"
+                    : "border-blue-200 bg-gradient-to-b from-blue-50 to-blue-100/60"
+                }`}
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide ${
+                        isRecommended
+                          ? "bg-orange-500 text-white shadow-sm"
+                          : "bg-blue-600 text-white shadow-sm"
+                      }`}
+                    >
+                      {isRecommended && <Sparkles className="h-3.5 w-3.5" />}
+                      {isRecommended ? "Recommended" : "Normal"}
+                    </span>
+
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => openEditModal(plan)}
+                        title="Edit Plan"
+                        className="rounded-lg p-1.5 text-slate-500 transition hover:bg-white/80 hover:text-slate-800"
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeletePlan(plan.id)}
+                        title="Delete Plan"
+                        className="rounded-lg p-1.5 text-slate-500 transition hover:bg-red-50 hover:text-red-600"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </div>
+
+                  <h2 className="mt-4 text-xl font-bold text-slate-800">
+                    {plan.name}
+                  </h2>
+                  {plan.tagline && (
+                    <p className="mt-1 text-sm text-slate-600">{plan.tagline}</p>
+                  )}
+
+                  <div className="mt-5 flex items-baseline gap-1 border-b border-slate-200/80 pb-5">
+                    <span className="text-3xl font-extrabold text-slate-900">
+                      ₹{plan.price.toLocaleString("en-IN")}
+                    </span>
+                    <span className="text-sm font-medium text-slate-500">
+                      / {plan.billingCycle}
+                    </span>
+                  </div>
+
+                  <div className="mt-5">
+                    <p className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                      <CheckCircle2
+                        className={`h-4 w-4 ${
+                          isRecommended ? "text-orange-600" : "text-blue-600"
+                        }`}
+                      />
+                      Included Features
+                    </p>
+                    <div
+                      className="prose prose-sm max-w-none text-slate-700 [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5 [&_li]:my-1"
+                      dangerouslySetInnerHTML={{ __html: plan.featuresHtml }}
+                    />
+                  </div>
+                </div>
+
+                <div className="mt-6 pt-4">
+                  <button
+                    type="button"
+                    onClick={() => openEditModal(plan)}
+                    className={`w-full rounded-xl py-2.5 text-sm font-semibold text-white shadow-sm transition ${
+                      isRecommended
+                        ? "bg-orange-500 hover:bg-orange-600"
+                        : "bg-blue-600 hover:bg-blue-700"
+                    }`}
+                  >
+                    Manage {plan.name}
+                  </button>
+                </div>
+              </div>
+            );
+          })}
         </div>
       )}
 
