@@ -174,29 +174,39 @@ export default function Subscriptions() {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 py-2 md:grid-cols-2 lg:grid-cols-3">
           {plans.map((plan) => {
             const isRecommended = plan.tier === "recommended";
 
             return (
               <div
                 key={plan.id}
-                className={`group relative flex flex-col justify-between rounded-2xl border p-6 shadow-sm transition-all duration-300 ease-out hover:-translate-y-2 hover:scale-[1.02] hover:shadow-xl ${
+                className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border bg-white p-6 transition-all duration-300 ease-out hover:z-10 hover:-translate-y-1.5 hover:scale-[1.03] hover:border-orange-400 hover:shadow-2xl hover:shadow-[#102b49]/15 ${
                   isRecommended
-                    ? "border-orange-300 bg-gradient-to-b from-orange-50 to-orange-100/70"
-                    : "border-blue-200 bg-gradient-to-b from-blue-50 to-blue-100/60"
+                    ? "border-orange-300 shadow-md shadow-orange-500/5 ring-1 ring-orange-200/80"
+                    : "border-slate-200/90 shadow-sm"
                 }`}
               >
+                {/* Top accent bar */}
+                <div
+                  className={`absolute inset-x-0 top-0 h-1 ${
+                    isRecommended
+                      ? "bg-gradient-to-r from-orange-500 to-amber-400"
+                      : "bg-[#102b49]/80"
+                  }`}
+                />
+
                 <div>
+                  {/* Tier Badge & Edit/Delete Actions */}
                   <div className="flex items-center justify-between gap-2">
                     <span
-                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide ${
+                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-semibold tracking-wide ${
                         isRecommended
-                          ? "bg-orange-500 text-white shadow-sm"
-                          : "bg-blue-600 text-white shadow-sm"
+                          ? "bg-orange-100 text-orange-700"
+                          : "bg-slate-100 text-slate-600"
                       }`}
                     >
-                      {isRecommended && <Sparkles className="h-3.5 w-3.5" />}
+                      {isRecommended && <Sparkles size={11} />}
                       {isRecommended ? "Recommended" : "Normal"}
                     </span>
 
@@ -205,7 +215,7 @@ export default function Subscriptions() {
                         type="button"
                         onClick={() => openEditModal(plan)}
                         title="Edit Plan"
-                        className="rounded-lg p-1.5 text-slate-500 transition hover:bg-white/80 hover:text-slate-800"
+                        className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
                       >
                         <Pencil className="h-4 w-4" />
                       </button>
@@ -213,53 +223,61 @@ export default function Subscriptions() {
                         type="button"
                         onClick={() => handleDeletePlan(plan.id)}
                         title="Delete Plan"
-                        className="rounded-lg p-1.5 text-slate-500 transition hover:bg-red-50 hover:text-red-600"
+                        className="rounded-lg p-1.5 text-slate-400 transition hover:bg-red-50 hover:text-red-600"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
                   </div>
 
-                  <h2 className="mt-4 text-xl font-bold text-slate-800">
+                  {/* Plan Name */}
+                  <h3 className="mt-3 text-base font-bold tracking-tight text-slate-900">
                     {plan.name}
-                  </h2>
-                  {plan.tagline && (
-                    <p className="mt-1 text-sm text-slate-600">{plan.tagline}</p>
-                  )}
+                  </h3>
 
-                  <div className="mt-5 flex items-baseline gap-1 border-b border-slate-200/80 pb-5">
-                    <span className="text-3xl font-extrabold text-slate-900">
+                  {/* Price */}
+                  <div className="mt-3 flex items-baseline gap-1.5">
+                    <span className="text-3xl font-extrabold tracking-tight text-[#102b49]">
                       ₹{plan.price.toLocaleString("en-IN")}
                     </span>
-                    <span className="text-sm font-medium text-slate-500">
+                    <span className="text-xs font-medium text-slate-400">
                       / {plan.billingCycle}
                     </span>
                   </div>
 
-                  <div className="mt-5">
-                    <p className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  {/* Short Tagline */}
+                  {plan.tagline && (
+                    <p className="mt-2.5 min-h-[36px] text-xs leading-relaxed text-slate-500">
+                      {plan.tagline}
+                    </p>
+                  )}
+
+                  {/* Rich-Text Features */}
+                  <div className="mt-4 border-t border-slate-100 pt-4">
+                    <p className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                       <CheckCircle2
-                        className={`h-4 w-4 ${
-                          isRecommended ? "text-orange-600" : "text-blue-600"
+                        className={`h-3.5 w-3.5 ${
+                          isRecommended ? "text-orange-500" : "text-[#102b49]"
                         }`}
                       />
                       Included Features
                     </p>
                     <div
-                      className="prose prose-sm max-w-none text-slate-700 [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5 [&_li]:my-1"
+                      className="max-w-none text-xs leading-relaxed text-slate-700 [&_ol]:list-decimal [&_ol]:space-y-1.5 [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5 [&_li]:leading-snug"
                       dangerouslySetInnerHTML={{ __html: plan.featuresHtml }}
                     />
                   </div>
                 </div>
 
-                <div className="mt-6 pt-4">
+                {/* Action Button */}
+                <div className="mt-6 border-t border-slate-100 pt-4">
                   <button
                     type="button"
                     onClick={() => openEditModal(plan)}
-                    className={`w-full rounded-xl py-2.5 text-sm font-semibold text-white shadow-sm transition ${
+                    className={`w-full rounded-xl py-2.5 text-xs font-semibold tracking-wide text-white shadow-sm transition ${
                       isRecommended
-                        ? "bg-orange-500 hover:bg-orange-600"
-                        : "bg-blue-600 hover:bg-blue-700"
+                        ? "bg-orange-500 shadow-orange-500/20 hover:bg-orange-600"
+                        : "bg-[#102b49] hover:bg-[#173a61]"
                     }`}
                   >
                     Manage {plan.name}
