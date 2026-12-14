@@ -20,6 +20,7 @@ const INITIAL_FORM = {
   billingCycle: "Monthly",
   tagline: "",
   tier: "normal",
+  isActive: true,
   featuresHtml: "<ul><li>Up to 5 Shops</li><li>Basic Inventory Tracking</li></ul>"
 };
 
@@ -81,6 +82,7 @@ export default function Subscriptions() {
       billingCycle: plan.billingCycle,
       tagline: plan.tagline || "",
       tier: plan.tier,
+      isActive: plan.isActive !== false,
       featuresHtml: plan.featuresHtml
     });
     setError("");
@@ -122,6 +124,7 @@ export default function Subscriptions() {
       billingCycle: formData.billingCycle,
       tagline: formData.tagline.trim(),
       tier: formData.tier,
+      isActive: formData.isActive,
       featuresHtml: htmlContent
     };
 
@@ -136,6 +139,16 @@ export default function Subscriptions() {
 
   const handleDeletePlan = (id) => {
     setPlans((prev) => prev.filter((plan) => plan.id !== id));
+  };
+
+  const handleToggleStatus = (id) => {
+    setPlans((prev) =>
+      prev.map((plan) =>
+        plan.id === id
+          ? { ...plan, isActive: plan.isActive === false ? true : false }
+          : plan
+      )
+    );
   };
 
   return (
@@ -184,6 +197,7 @@ export default function Subscriptions() {
         <div className="grid auto-rows-fr grid-cols-1 gap-x-4 gap-y-8 pt-8 pb-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-[repeat(4,365px)] xl:justify-between xl:px-6 2xl:px-10">
           {plans.map((plan) => {
             const isRecommended = plan.tier === "recommended";
+            const isActive = plan.isActive !== false;
             const totalFeatures = getFeatureCount(plan.featuresHtml);
             const hasMoreFeatures = totalFeatures > 4;
 
@@ -191,6 +205,8 @@ export default function Subscriptions() {
               <div
                 key={plan.id}
                 className={`group relative flex h-full w-full max-w-[365px] flex-col justify-between overflow-hidden rounded-xl border bg-white p-3.5 transition-all duration-300 ease-out hover:z-10 hover:-translate-y-1 hover:scale-[1.02] hover:border-orange-400 hover:shadow-xl hover:shadow-[#102b49]/15 ${
+                  !isActive ? "opacity-75" : ""
+                } ${
                   isRecommended
                     ? "border-orange-300 shadow-sm ring-1 ring-orange-200/80"
                     : "border-slate-200/90 shadow-sm"
@@ -199,7 +215,9 @@ export default function Subscriptions() {
                 {/* Top accent bar */}
                 <div
                   className={`absolute inset-x-0 top-0 h-1 ${
-                    isRecommended
+                    !isActive
+                      ? "bg-slate-300"
+                      : isRecommended
                       ? "bg-gradient-to-r from-orange-500 to-amber-400"
                       : "bg-[#102b49]/80"
                   }`}
@@ -207,17 +225,17 @@ export default function Subscriptions() {
 
                 <div className="flex flex-1 flex-col">
                   {/* Tier Badge & Edit/Delete Actions */}
-                  <div className="flex items-center justify-between gap-1.5">
-                    <span
-                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wide ${
-                        isRecommended
-                          ? "bg-orange-100 text-orange-700"
-                          : "bg-slate-100 text-slate-600"
-                      }`}
-                    >
-                      {isRecommended && <Sparkles size={10} />}
-                      {isRecommended ? "Recommended" : "Normal"}
-                    </span>
+                  <div
+                    className={`flex items-center gap-1.5 ${
+                      isRecommended ? "justify-between" : "justify-end"
+                    }`}
+                  >
+                    {isRecommended && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-orange-100 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-orange-700">
+                        <Sparkles size={10} />
+                        Recommended
+                      </span>
+                    )}
 
                     <div className="flex items-center gap-0.5">
                       <button
@@ -301,18 +319,45 @@ export default function Subscriptions() {
                   </div>
                 </div>
 
-                {/* Action Button */}
-                <div className="mt-3 border-t border-slate-100 pt-2.5">
+                {/* Active Status Toggle Footer */}
+                <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5">
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={`h-2 w-2 rounded-full ${
+                        isActive ? "bg-emerald-500" : "bg-slate-300"
+                      }`}
+                    />
+                    <span
+                      className={`text-xs font-semibold ${
+                        isActive ? "text-slate-700" : "text-slate-400"
+                      }`}
+                    >
+                      {isActive ? "Active" : "Inactive"}
+                    </span>
+                    <span className="text-[11px] text-slate-400">
+                      {isActive ? "• Live" : "• Hidden"}
+                    </span>
+                  </div>
+
                   <button
                     type="button"
-                    onClick={() => openEditModal(plan)}
-                    className={`w-full rounded-lg py-1.5 text-xs font-semibold tracking-wide text-white shadow-sm transition ${
-                      isRecommended
-                        ? "bg-orange-500 shadow-orange-500/20 hover:bg-orange-600"
-                        : "bg-[#102b49] hover:bg-[#173a61]"
+                    role="switch"
+                    aria-checked={isActive}
+                    aria-label={`Toggle ${plan.name} active status`}
+                    onClick={() => handleToggleStatus(plan.id)}
+                    className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-1 ${
+                      isActive
+                        ? isRecommended
+                          ? "bg-orange-500 focus:ring-orange-400"
+                          : "bg-emerald-500 focus:ring-emerald-400"
+                        : "bg-slate-200 focus:ring-slate-300"
                     }`}
                   >
-                    Manage {plan.name}
+                    <span
+                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow-xs transition-transform duration-200 ${
+                        isActive ? "translate-x-4.5" : "translate-x-1"
+                      }`}
+                    />
                   </button>
                 </div>
               </div>
