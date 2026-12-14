@@ -140,6 +140,7 @@ export default function Subscriptions() {
   };
 
   const requestDeletePlan = (plan) => {
+    if (plan.isActive !== false) return;
     setPlanToDelete(plan);
   };
 
@@ -259,9 +260,18 @@ const confirmDeletePlan = () => {
                       </button>
                       <button
                         type="button"
+                        disabled={isActive}
                         onClick={() => requestDeletePlan(plan)}
-                        title="Delete Plan"
-                        className="rounded-md p-1 bg-red-50/70 text-red-500 transition hover:bg-red-100 hover:text-red-700"
+                        title={
+                          isActive
+                            ? "Deactivate this plan before deleting"
+                            : "Delete Plan"
+                        }
+                        className={`rounded-md p-1 transition ${
+                          isActive
+                            ? "cursor-not-allowed text-slate-300"
+                            : "bg-red-50/70 text-red-500 hover:bg-red-100 hover:text-red-700"
+                        }`}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -685,11 +695,6 @@ const confirmDeletePlan = () => {
             </span>{" "}
             tier. Any existing merchants on this plan will need to be migrated.
           </p>
-          {planToDelete.isActive !== false && (
-            <p className="mt-2 rounded-lg bg-amber-50 px-2.5 py-1.5 text-[11px] font-medium text-amber-800">
-              This plan is currently Active and visible to merchants.
-            </p>
-          )}
         </div>
       </div>
 
