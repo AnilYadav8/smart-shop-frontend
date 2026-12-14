@@ -23,6 +23,12 @@ const INITIAL_FORM = {
   featuresHtml: "<ul><li>Up to 5 Shops</li><li>Basic Inventory Tracking</li></ul>"
 };
 
+const getFeatureCount = (html) => {
+  if (!html) return 0;
+  const matches = html.match(/<li\b[^>]*>/gi);
+  return matches ? matches.length : 0;
+};
+
 export default function Subscriptions() {
   const [plans, setPlans] = useState(() => {
     try {
@@ -35,6 +41,7 @@ export default function Subscriptions() {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
+  const [selectedPlanForFeatures, setSelectedPlanForFeatures] = useState(null);
   const [formData, setFormData] = useState(INITIAL_FORM);
   const [error, setError] = useState("");
   const editorRef = useRef(null);
@@ -174,9 +181,11 @@ export default function Subscriptions() {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-x-4 gap-y-8 pt-8 pb-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-[repeat(4,365px)] xl:justify-between xl:px-6 2xl:px-10">
+        <div className="grid auto-rows-fr grid-cols-1 gap-x-4 gap-y-8 pt-8 pb-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-[repeat(4,365px)] xl:justify-between xl:px-6 2xl:px-10">
           {plans.map((plan) => {
             const isRecommended = plan.tier === "recommended";
+            const totalFeatures = getFeatureCount(plan.featuresHtml);
+            const hasMoreFeatures = totalFeatures > 4;
 
             return (
               <div
@@ -196,7 +205,7 @@ export default function Subscriptions() {
                   }`}
                 />
 
-                <div>
+                <div className="flex flex-1 flex-col">
                   {/* Tier Badge & Edit/Delete Actions */}
                   <div className="flex items-center justify-between gap-1.5">
                     <span
@@ -232,7 +241,7 @@ export default function Subscriptions() {
 
                   {/* Plan Name & Price Row */}
                   <div className="mt-2 flex items-baseline justify-between gap-2">
-                    <h3 className="truncate text-sm font-bold tracking-tight text-slate-900">
+                    <h3 className="truncate text-base font-bold tracking-tight text-slate-900">
                       {plan.name}
                     </h3>
                     <div className="shrink-0">
@@ -247,25 +256,48 @@ export default function Subscriptions() {
 
                   {/* Short Tagline */}
                   {plan.tagline && (
-                    <p className="mt-1 truncate text-[11px] text-slate-500">
+                    <p className="mt-1 truncate text-xs text-slate-500">
                       {plan.tagline}
                     </p>
                   )}
 
-                  {/* Rich-Text Features */}
-                  <div className="mt-2.5 border-t border-slate-100 pt-2">
-                    <p className="mb-1 flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-                      <CheckCircle2
-                        className={`h-3 w-3 ${
-                          isRecommended ? "text-orange-500" : "text-[#102b49]"
-                        }`}
+                  {/* Rich-Text Features (Max 4 visible + Read More) */}
+                  <div className="mt-2.5 flex flex-1 flex-col justify-between border-t border-slate-100 pt-2">
+                    <div>
+                      <p className="mb-1.5 flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                        <CheckCircle2
+                          className={`h-3 w-3 ${
+                            isRecommended ? "text-orange-500" : "text-[#102b49]"
+                          }`}
+                        />
+                        Features
+                      </p>
+                      <div
+                        className="text-[13px]! leading-snug! text-slate-700 [&_li]:text-[13px]! [&_li]:leading-snug! [&_li:nth-child(n+5)]:hidden [&_ol]:list-decimal [&_ol]:space-y-1 [&_ol]:pl-4 [&_p]:text-[13px]! [&_span]:text-[13px]! [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-4"
+                        dangerouslySetInnerHTML={{ __html: plan.featuresHtml }}
                       />
-                      Features
-                    </p>
-                    <div
-                      className="h-24 overflow-y-auto pr-1 text-[11px] leading-tight text-slate-700 [&_ol]:list-decimal [&_ol]:space-y-0.5 [&_ol]:pl-4 [&_ul]:list-disc [&_ul]:space-y-0.5 [&_ul]:pl-4 [&_li]:leading-tight"
-                      dangerouslySetInnerHTML={{ __html: plan.featuresHtml }}
-                    />
+                    </div>
+
+                    {hasMoreFeatures ? (
+                      <button
+                        type="button"
+                        onClick={() => setSelectedPlanForFeatures(plan)}
+                        className={`mt-2 inline-flex w-fit items-center text-xs font-semibold transition hover:underline ${
+                          isRecommended
+                            ? "text-orange-600 hover:text-orange-700"
+                            : "text-[#102b49] hover:text-blue-700"
+                        }`}
+                      >
+                        Read more (+{totalFeatures - 4} more)
+                      </button>
+                    ) : (
+                      <span
+                        className="mt-2 inline-block text-xs leading-normal opacity-0 select-none"
+                        aria-hidden="true"
+                      >
+                        &nbsp;
+                      </span>
+                    )}
                   </div>
                 </div>
 
@@ -286,6 +318,109 @@ export default function Subscriptions() {
               </div>
             );
           })}
+        </div>
+      )}
+
+      {/* Full Features Popout Modal */}
+      {selectedPlanForFeatures && (
+        <div
+          onClick={() => setSelectedPlanForFeatures(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] w-full max-w-md overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl"
+          >
+            <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
+              <div>
+                <span
+                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold tracking-wide ${
+                    selectedPlanForFeatures.tier === "recommended"
+                      ? "bg-orange-100 text-orange-700"
+                      : "bg-slate-100 text-slate-600"
+                  }`}
+                >
+                  {selectedPlanForFeatures.tier === "recommended" && (
+                    <Sparkles size={11} />
+                  )}
+                  {selectedPlanForFeatures.tier === "recommended"
+                    ? "Recommended"
+                    : "Normal"}
+                </span>
+
+                <div className="mt-2 flex items-baseline gap-2">
+                  <h2 className="text-lg font-bold text-slate-900">
+                    {selectedPlanForFeatures.name}
+                  </h2>
+                  <span className="text-base font-extrabold text-[#102b49]">
+                    ₹{selectedPlanForFeatures.price.toLocaleString("en-IN")}
+                    <span className="text-xs font-medium text-slate-400">
+                      /{selectedPlanForFeatures.billingCycle.toLowerCase()}
+                    </span>
+                  </span>
+                </div>
+
+                {selectedPlanForFeatures.tagline && (
+                  <p className="mt-1 text-xs text-slate-500">
+                    {selectedPlanForFeatures.tagline}
+                  </p>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setSelectedPlanForFeatures(null)}
+                className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="mt-4">
+              <p className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <CheckCircle2
+                  className={`h-3.5 w-3.5 ${
+                    selectedPlanForFeatures.tier === "recommended"
+                      ? "text-orange-500"
+                      : "text-[#102b49]"
+                  }`}
+                />
+                All Features ({getFeatureCount(selectedPlanForFeatures.featuresHtml)})
+              </p>
+
+              <div
+                className="text-sm leading-relaxed text-slate-700 [&_ol]:list-decimal [&_ol]:space-y-1.5 [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5"
+                dangerouslySetInnerHTML={{
+                  __html: selectedPlanForFeatures.featuresHtml
+                }}
+              />
+            </div>
+
+            <div className="mt-6 flex items-center justify-end gap-2.5 border-t border-slate-100 pt-4">
+              <button
+                type="button"
+                onClick={() => {
+                  const planToEdit = selectedPlanForFeatures;
+                  setSelectedPlanForFeatures(null);
+                  openEditModal(planToEdit);
+                }}
+                className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+              >
+                Edit Plan
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedPlanForFeatures(null)}
+                className={`rounded-lg px-4 py-2 text-xs font-semibold text-white transition ${
+                  selectedPlanForFeatures.tier === "recommended"
+                    ? "bg-orange-500 hover:bg-orange-600"
+                    : "bg-[#102b49] hover:bg-[#173a61]"
+                }`}
+              >
+                Close
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
