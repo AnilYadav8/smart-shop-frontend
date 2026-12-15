@@ -19,6 +19,7 @@ import ShopManagement from "./Components/ShopManagement";
 import Inventory from "./Inventory";
 import PaymentManagement from "./Components/PaymentManagement";
 import FeatureManagement from "./Components/FeatureManagement";
+import Subscriptions from "./Components/Subscriptions";
 import Navbar from "./Components/Navbar";
 import Sidebar, { menuRoutes } from "./Components/Sidebar";
 
@@ -195,7 +196,7 @@ function App() {
 
           <Route
             path="/subscriptions"
-            element={<SectionPlaceholder title="Subscriptions" />}
+            element={<Subscriptions />}
           />
 
           <Route
