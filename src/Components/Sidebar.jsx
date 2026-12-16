@@ -10,7 +10,8 @@ import {
   X,
   ChevronRight,
   ChevronLeft,
-  Building2
+  Building2,
+  LayoutDashboard
 } from "lucide-react";
 
 const menuItems = [
@@ -22,6 +23,7 @@ const menuItems = [
   { name: "Payment Management", icon: CreditCard, group: "Management" },
   {name: "Feature Management", icon: Package,group: "Management"},
   { name: "Reports", icon: BarChart3, group: "Management" },
+  { name: "Admin Dashboard", icon: LayoutDashboard, group: "Main" },
   { name: "Settings", icon: Settings, group: "Other" }
 ];
 
@@ -35,6 +37,7 @@ export const menuRoutes = {
   "Payment Management": "/payments",
   "Feature Management": "/features",
   Reports: "/reports",
+  "Admin Dashboard": "/shop-dashboard",
   Settings: "/settings"
 };
 
@@ -181,11 +184,7 @@ function Sidebar({
                               selected ? "text-orange-400" : "text-white"
                             }`}
                           >
-                            <span
-                              className={`h-1.5 w-1.5 rounded-full ${
-                                selected ? "bg-orange-400" : "bg-slate-400"
-                              }`}
-                            />
+                            <span className="flex items-center gap-1.5 text-white"></span>
                             {item.name}
                           </span>
                         </span>
