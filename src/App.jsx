@@ -22,6 +22,7 @@ import FeatureManagement from "./Components/FeatureManagement";
 import Subscriptions from "./Components/Subscriptions";
 import Navbar from "./Components/Navbar";
 import Sidebar, { menuRoutes } from "./Components/Sidebar";
+import Admindashboard from "./Components/Admindashboard";
 
 
 import {
@@ -129,6 +130,18 @@ function ShopRoute() {
   );
 }
 
+function AdminDashboardRoute() {
+  const navigate = useNavigate();
+  const context = useDashboardContext() || {};
+
+  return (
+    <Admindashboard
+      onNavigate={navigate}
+      stats={context.stats}
+    />
+  );
+}
+
 function SectionPlaceholder({ title }) {
   return (
     <div className="rounded-xl border border-slate-200 bg-white p-8">
@@ -163,6 +176,12 @@ function App() {
       <Route path="/signup" element={<Signup />} />
 
       <Route element={<DashboardRoutes />}>
+        
+        <Route 
+         path="/shop-dashboard"
+         element={<Admindashboard/>} 
+        />
+        
         <Route element={<SuperAdminDashboard />}>
           <Route
             path="/dashboard"
@@ -183,12 +202,17 @@ function App() {
             path="/inventory"
             element={<Inventory />}
           />
-          <Route
-  path="/payments"
-  element={<PaymentManagement />}
-/>
 
-<Route path="/features" element={<FeatureManagement />} />
+          <Route
+            path="/payments"
+            element={<PaymentManagement />}
+          />
+
+          <Route
+            path="/features"
+            element={<FeatureManagement />}
+          />
+
           <Route
             path="/users"
             element={<SectionPlaceholder title="User Management" />}
@@ -203,6 +227,7 @@ function App() {
             path="/reports"
             element={<SectionPlaceholder title="Reports" />}
           />
+          
 
           <Route
             path="/settings"
