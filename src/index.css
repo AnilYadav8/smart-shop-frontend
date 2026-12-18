@@ -1,1 +1,24 @@
 @import "tailwindcss";
+button ,
+a,
+[role="button"],
+[role="link"],
+[onClick],
+[tabindex]:not([tabindex="-1"]),
+input[type="button"],
+input[type="submit"],
+input[type="reset"],
+input[type="checkbox"],
+input[type="radio"],
+
+label,select,summary{
+    cursor:pointer !important;
+}
+
+
+button:disabled,
+input:disabled,
+select:disabled,
+[aria-disabled="true"]{
+    cursor:not-allowed !important;
+}
