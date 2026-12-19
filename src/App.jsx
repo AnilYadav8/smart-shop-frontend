@@ -20,7 +20,7 @@ import Inventory from "./Inventory";
 import PaymentManagement from "./Components/PaymentManagement";
 import FeatureManagement from "./Components/FeatureManagement";
 import Subscriptions from "./Components/Subscriptions";
-import Navbar from "./Components/Navbar";
+// import Navbar from "./Components/Navbar";
 import Sidebar, { menuRoutes } from "./Components/Sidebar";
 import Admindashboard from "./Components/Admindashboard";
 
@@ -69,19 +69,7 @@ function DashboardLayout() {
           sidebarOpen ? (isCollapsed ? "md:ml-[76px]" : "md:ml-[250px]") : ""
         }`}
       >
-        <Navbar
-          sidebarOpen={sidebarOpen}
-          setSidebarOpen={setSidebarOpen}
-          globalSearch={globalSearch}
-          setGlobalSearch={setGlobalSearch}
-          openAddShop={openAddShop || (() => {})}
-          navigate={navigate}
-          notificationOpen={notificationOpen}
-          setNotificationOpen={setNotificationOpen}
-          lowStockProducts={lowStockProducts}
-          profileOpen={profileOpen}
-          setProfileOpen={setProfileOpen}
-        />
+       
 
         <main className="p-3 sm:p-6">
           <Outlet />
