@@ -20,6 +20,7 @@ import CategoryManagement from "./Components/CategoryManagement";
 
 import Inventory from "./Inventory";
 import PaymentManagement from "./Components/PaymentManagement";
+import ProductManagement from "./Components/ProductManagement";
 import FeatureManagement from "./Components/FeatureManagement";
 import Subscriptions from "./Components/Subscriptions";
 

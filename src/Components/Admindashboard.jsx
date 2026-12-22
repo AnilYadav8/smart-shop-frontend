@@ -20,6 +20,7 @@ import {
   ChevronRight,
   RotateCcw,
 } from "lucide-react";
+import "./Admindashboard.css";
 
 const TOP_CARD_THEMES = [
   {
@@ -28,18 +29,7 @@ const TOP_CARD_THEMES = [
     change: "+22%",
     positive: true,
     icon: FileText,
-    cardStyle: {
-      background: "linear-gradient(135deg, #fffaf5 0%, #ffedd5 100%)",
-      border: "1px solid #fdba74",
-      boxShadow: "0 4px 14px -6px rgba(234, 88, 12, 0.14)",
-    },
-    titleColor: "#9a3412",
-    valueColor: "#431407",
-    iconBoxStyle: {
-      backgroundColor: "#ffedd5",
-      border: "1px solid #fb923c",
-      color: "#ea580c",
-    },
+    variant: "sales",
   },
   {
     id: "total-sales-return",
@@ -47,18 +37,7 @@ const TOP_CARD_THEMES = [
     change: "-22%",
     positive: false,
     icon: Repeat,
-    cardStyle: {
-      background: "linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%)",
-      border: "1px solid #cbd5e1",
-      boxShadow: "0 4px 14px -6px rgba(15, 23, 42, 0.1)",
-    },
-    titleColor: "#334155",
-    valueColor: "#0f172a",
-    iconBoxStyle: {
-      backgroundColor: "#e2e8f0",
-      border: "1px solid #94a3b8",
-      color: "#0f172a",
-    },
+    variant: "sales-return",
   },
   {
     id: "total-purchase",
@@ -66,18 +45,7 @@ const TOP_CARD_THEMES = [
     change: "+22%",
     positive: true,
     icon: Gift,
-    cardStyle: {
-      background: "linear-gradient(135deg, #f5fdfc 0%, #ccfbf1 100%)",
-      border: "1px solid #5eead4",
-      boxShadow: "0 4px 14px -6px rgba(13, 148, 136, 0.12)",
-    },
-    titleColor: "#115e59",
-    valueColor: "#042f2e",
-    iconBoxStyle: {
-      backgroundColor: "#ccfbf1",
-      border: "1px solid #2dd4bf",
-      color: "#0f766e",
-    },
+    variant: "purchase",
   },
   {
     id: "total-purchase-return",
@@ -85,18 +53,7 @@ const TOP_CARD_THEMES = [
     change: "+22%",
     positive: true,
     icon: ShieldCheck,
-    cardStyle: {
-      background: "linear-gradient(135deg, #f5f9ff 0%, #dbeafe 100%)",
-      border: "1px solid #93c5fd",
-      boxShadow: "0 4px 14px -6px rgba(37, 99, 235, 0.12)",
-    },
-    titleColor: "#1e40af",
-    valueColor: "#172554",
-    iconBoxStyle: {
-      backgroundColor: "#dbeafe",
-      border: "1px solid #60a5fa",
-      color: "#1d4ed8",
-    },
+    variant: "purchase-return",
   },
 ];
 
@@ -110,10 +67,7 @@ const DETAIL_CARD_CONFIGS = [
     summary:
       "Net profit calculated from completed sales minus cost of goods sold and operational adjustments for the selected date.",
     icon: Layers,
-    badgeBg: "#ecfdf5",
-    badgeColor: "#059669",
-    iconBg: "#d1fae5",
-    iconColor: "#047857",
+    variant: "profit",
   },
   {
     id: "invoice-due",
@@ -124,10 +78,7 @@ const DETAIL_CARD_CONFIGS = [
     summary:
       "Pending customer and supplier invoice balances scheduled or due for settlement on the selected date.",
     icon: Clock,
-    badgeBg: "#fff1f2",
-    badgeColor: "#e11d48",
-    iconBg: "#ffe4e6",
-    iconColor: "#be123c",
+    variant: "invoice-due",
   },
   {
     id: "total-expenses",
@@ -138,10 +89,7 @@ const DETAIL_CARD_CONFIGS = [
     summary:
       "Daily operating, utility, logistics, and miscellaneous expenses recorded for the selected date.",
     icon: LifeBuoy,
-    badgeBg: "#ecfdf5",
-    badgeColor: "#059669",
-    iconBg: "#fce7f3",
-    iconColor: "#be185d",
+    variant: "expenses",
   },
   {
     id: "total-payment-returns",
@@ -152,10 +100,7 @@ const DETAIL_CARD_CONFIGS = [
     summary:
       "Refunds and payment reversals processed on orders or supplier settlements for the selected date.",
     icon: Hash,
-    badgeBg: "#fff1f2",
-    badgeColor: "#e11d48",
-    iconBg: "#ede9fe",
-    iconColor: "#6d28d9",
+    variant: "payment-returns",
   },
 ];
 
@@ -394,7 +339,10 @@ function getRecordsForDate(date, todayDate) {
         metrics: [
           { label: "Gross Margin", value: `${(18 + (seed % 16)).toFixed(1)}%` },
           { label: "Completed Orders", value: `${ordersCount}` },
-          { label: "Net Adjustments", value: formatCurrencyDecimal(profit * 0.05) },
+          {
+            label: "Net Adjustments",
+            value: formatCurrencyDecimal(profit * 0.05),
+          },
         ],
       },
       "invoice-due": {
@@ -402,7 +350,10 @@ function getRecordsForDate(date, todayDate) {
         todayValue: formatCurrencyDecimal(invoiceDue),
         metrics: [
           { label: "Invoices Due", value: `${2 + (seed % 12)}` },
-          { label: "Overdue Balance", value: formatCurrencyDecimal(invoiceDue * 0.3) },
+          {
+            label: "Overdue Balance",
+            value: formatCurrencyDecimal(invoiceDue * 0.3),
+          },
           { label: "Collected", value: formatCurrencyDecimal(sales * 0.65) },
         ],
       },
@@ -411,7 +362,10 @@ function getRecordsForDate(date, todayDate) {
         todayValue: formatCurrencyDecimal(expenses),
         metrics: [
           { label: "Expense Entries", value: `${1 + (seed % 9)}` },
-          { label: "Highest Category", value: categories[seed % categories.length] },
+          {
+            label: "Highest Category",
+            value: categories[seed % categories.length],
+          },
           { label: "Approved Vouchers", value: `${1 + (seed % 8)}` },
         ],
       },
@@ -421,7 +375,10 @@ function getRecordsForDate(date, todayDate) {
         metrics: [
           { label: "Refunds Issued", value: `${1 + (seed % 6)}` },
           { label: "Pending Reversals", value: `${seed % 3}` },
-          { label: "Refund Rate", value: `${(1.2 + (seed % 4) * 0.6).toFixed(1)}%` },
+          {
+            label: "Refund Rate",
+            value: `${(1.2 + (seed % 4) * 0.6).toFixed(1)}%`,
+          },
         ],
       },
     },
@@ -519,7 +476,8 @@ export default function Admindashboard() {
     return detailCards.find((d) => d.id === selectedItem.id) || selectedItem;
   }, [selectedItem, detailCards]);
 
-  const chartData = CHART_DATA_BY_RANGE[selectedRange] || CHART_DATA_BY_RANGE["1Y"];
+  const chartData =
+    CHART_DATA_BY_RANGE[selectedRange] || CHART_DATA_BY_RANGE["1Y"];
   const customerStats =
     CUSTOMER_PERIOD_STATS[customerPeriod] || CUSTOMER_PERIOD_STATS.Today;
 
@@ -549,115 +507,43 @@ export default function Admindashboard() {
   };
 
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        backgroundColor: "#f8fafc",
-        padding: "20px 24px",
-        fontFamily:
-          "Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-        color: "#0f172a",
-        overflowX: "hidden",
-      }}
-    >
+    <div className="dashboard-page">
       {/* Header Row */}
-      <div
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: "14px",
-          marginBottom: "20px",
-        }}
-      >
+      <div className="dashboard-header">
         <div>
-          <h1
-            style={{
-              margin: 0,
-              fontSize: "26px",
-              fontWeight: 700,
-              letterSpacing: "-0.02em",
-              color: "#0f172a",
-            }}
-          >
-            Welcome, Admin
-          </h1>
-          <p
-            style={{
-              margin: "4px 0 0",
-              fontSize: "13.5px",
-              color: "#64748b",
-            }}
-          >
+          <h1 className="dashboard-title">Welcome, Admin</h1>
+          <p className="dashboard-subtitle">
             You have{" "}
-            <span style={{ color: "#f97316", fontWeight: 600 }}>
+            <span className="dashboard-orders-highlight">
               {dailyRecords.ordersLabel}
             </span>
           </p>
         </div>
 
         {/* Single Calendar Button on Right Side */}
-        <div style={{ position: "relative" }}>
+        <div className="calendar-picker">
           <button
             type="button"
             aria-expanded={calendarOpen}
             aria-label="Open calendar to view previous dates or months"
             onClick={() => setCalendarOpen((prev) => !prev)}
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "8px",
-              backgroundColor: "#ffffff",
-              border: calendarOpen ? "1px solid #ea580c" : "1px solid #e2e8f0",
-              borderRadius: "10px",
-              padding: "8px 13px",
-              fontSize: "13px",
-              fontWeight: 600,
-              color: "#1e293b",
-              boxShadow: "0 1px 2px rgba(15, 23, 42, 0.04)",
-              cursor: "pointer",
-            }}
+            className={`calendar-trigger ${calendarOpen ? "is-open" : ""}`}
           >
-            <Calendar size={15} color="#ea580c" />
+            <Calendar size={15} className="calendar-trigger-icon" />
             <span>{selectedButtonLabel}</span>
             <ChevronDown
               size={14}
-              color="#64748b"
-              style={{
-                transform: calendarOpen ? "rotate(180deg)" : "rotate(0deg)",
-                transition: "transform 0.15s ease",
-              }}
+              className={`calendar-chevron ${calendarOpen ? "is-open" : ""}`}
             />
           </button>
 
-          {/* Full Interactive Calendar Popover */}
           {calendarOpen && (
             <div
               role="dialog"
               aria-label="Full Calendar"
-              style={{
-                position: "absolute",
-                top: "calc(100% + 8px)",
-                right: 0,
-                width: "320px",
-                backgroundColor: "#ffffff",
-                border: "1px solid #e2e8f0",
-                borderRadius: "14px",
-                boxShadow: "0 18px 36px rgba(15, 23, 42, 0.16)",
-                padding: "14px",
-                zIndex: 40,
-              }}
+              className="calendar-popover"
             >
-              {/* Month & Year Navigation */}
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  marginBottom: "10px",
-                }}
-              >
+              <div className="calendar-nav">
                 <button
                   type="button"
                   aria-label="Previous month"
@@ -667,29 +553,12 @@ export default function Admindashboard() {
                         new Date(prev.getFullYear(), prev.getMonth() - 1, 1)
                     )
                   }
-                  style={{
-                    width: "30px",
-                    height: "30px",
-                    borderRadius: "8px",
-                    border: "1px solid #e2e8f0",
-                    backgroundColor: "#f8fafc",
-                    color: "#334155",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    cursor: "pointer",
-                  }}
+                  className="calendar-nav-btn"
                 >
                   <ChevronLeft size={15} />
                 </button>
 
-                <div
-                  style={{
-                    fontSize: "14px",
-                    fontWeight: 700,
-                    color: "#0f172a",
-                  }}
-                >
+                <div className="calendar-month-label">
                   {viewMonth.toLocaleDateString("en-US", {
                     month: "long",
                     year: "numeric",
@@ -705,92 +574,40 @@ export default function Admindashboard() {
                         new Date(prev.getFullYear(), prev.getMonth() + 1, 1)
                     )
                   }
-                  style={{
-                    width: "30px",
-                    height: "30px",
-                    borderRadius: "8px",
-                    border: "1px solid #e2e8f0",
-                    backgroundColor: "#f8fafc",
-                    color: "#334155",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    cursor: "pointer",
-                  }}
+                  className="calendar-nav-btn"
                 >
                   <ChevronRight size={15} />
                 </button>
               </div>
 
-              {/* Weekday Headers */}
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "repeat(7, 1fr)",
-                  gap: "4px",
-                  marginBottom: "6px",
-                  textAlign: "center",
-                }}
-              >
+              <div className="calendar-weekdays">
                 {WEEKDAY_LABELS.map((day) => (
-                  <div
-                    key={day}
-                    style={{
-                      fontSize: "11px",
-                      fontWeight: 700,
-                      color: "#64748b",
-                      padding: "4px 0",
-                    }}
-                  >
+                  <div key={day} className="calendar-weekday">
                     {day}
                   </div>
                 ))}
               </div>
 
-              {/* Days Grid */}
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "repeat(7, 1fr)",
-                  gap: "4px",
-                }}
-              >
+              <div className="calendar-grid">
                 {calendarCells.map(({ date, inCurrentMonth }) => {
                   const isSelected = isSameDay(date, selectedDate);
                   const isTodayCell = isSameDay(date, todayDate);
 
-                  let bg = "transparent";
-                  let color = inCurrentMonth ? "#1e293b" : "#94a3b8";
-                  let border = "1px solid transparent";
-
-                  if (isSelected) {
-                    bg = "#ea580c";
-                    color = "#ffffff";
-                    border = "1px solid #ea580c";
-                  } else if (isTodayCell) {
-                    bg = "#fff7ed";
-                    color = "#c2410c";
-                    border = "1px solid #fdba74";
-                  }
+                  const cellClasses = [
+                    "calendar-day",
+                    !inCurrentMonth ? "is-outside" : "",
+                    isTodayCell ? "is-today" : "",
+                    isSelected ? "is-selected" : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" ");
 
                   return (
                     <button
                       key={date.toISOString()}
                       type="button"
                       onClick={() => handleSelectCalendarDate(date)}
-                      style={{
-                        height: "34px",
-                        borderRadius: "8px",
-                        border,
-                        backgroundColor: bg,
-                        color,
-                        fontSize: "12px",
-                        fontWeight: isSelected || isTodayCell ? 700 : 500,
-                        cursor: "pointer",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                      }}
+                      className={cellClasses}
                     >
                       {date.getDate()}
                     </button>
@@ -798,40 +615,17 @@ export default function Admindashboard() {
                 })}
               </div>
 
-              {/* Footer Actions inside Calendar */}
-              <div
-                style={{
-                  marginTop: "10px",
-                  paddingTop: "10px",
-                  borderTop: "1px solid #f1f5f9",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: "8px",
-                }}
-              >
-                <span style={{ fontSize: "11px", color: "#64748b" }}>
+              <div className="calendar-footer">
+                <span className="calendar-today-text">
                   Today: {todayButtonLabel}
                 </span>
 
-                <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                <div className="calendar-footer-actions">
                   {!isViewingToday && (
                     <button
                       type="button"
                       onClick={handleJumpToToday}
-                      style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: "4px",
-                        border: "1px solid #fed7aa",
-                        backgroundColor: "#fff7ed",
-                        color: "#c2410c",
-                        borderRadius: "7px",
-                        padding: "4px 8px",
-                        fontSize: "11px",
-                        fontWeight: 600,
-                        cursor: "pointer",
-                      }}
+                      className="calendar-today-btn"
                     >
                       <RotateCcw size={11} />
                       Today
@@ -841,16 +635,7 @@ export default function Admindashboard() {
                   <button
                     type="button"
                     onClick={() => setCalendarOpen(false)}
-                    style={{
-                      border: "1px solid #e2e8f0",
-                      backgroundColor: "#f8fafc",
-                      color: "#334155",
-                      borderRadius: "7px",
-                      padding: "4px 8px",
-                      fontSize: "11px",
-                      fontWeight: 600,
-                      cursor: "pointer",
-                    }}
+                    className="calendar-close-btn"
                   >
                     Close
                   </button>
@@ -862,94 +647,23 @@ export default function Admindashboard() {
       </div>
 
       {/* Top 4 Compact Summary Cards in One Row */}
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
-          gap: "12px",
-          marginBottom: "18px",
-          overflowX: "hidden",
-        }}
-      >
+      <div className="top-cards-grid">
         {topCards.map((card) => {
           const IconComponent = card.icon;
           return (
-            <div
-              key={card.id}
-              style={{
-                ...card.cardStyle,
-                minWidth: 0,
-                borderRadius: "12px",
-                padding: "13px 14px",
-                display: "flex",
-                alignItems: "center",
-                gap: "11px",
-                transition: "transform 0.18s ease, box-shadow 0.18s ease",
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.transform = "translateY(-1px)";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.transform = "translateY(0)";
-              }}
-            >
-              <div
-                style={{
-                  ...card.iconBoxStyle,
-                  width: "40px",
-                  height: "40px",
-                  borderRadius: "10px",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  flexShrink: 0,
-                }}
-              >
+            <div key={card.id} className={`top-card top-card--${card.variant}`}>
+              <div className="top-card-icon">
                 <IconComponent size={19} strokeWidth={2} />
               </div>
 
-              <div style={{ minWidth: 0, flex: 1 }}>
-                <div
-                  style={{
-                    fontSize: "12px",
-                    fontWeight: 600,
-                    color: card.titleColor,
-                    marginBottom: "4px",
-                    whiteSpace: "nowrap",
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                  }}
-                >
-                  {card.title}
-                </div>
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "6px",
-                    flexWrap: "wrap",
-                  }}
-                >
+              <div className="top-card-body">
+                <div className="top-card-title">{card.title}</div>
+                <div className="top-card-meta">
+                  <span className="top-card-value">{card.value}</span>
                   <span
-                    style={{
-                      fontSize: "19px",
-                      fontWeight: 700,
-                      color: card.valueColor,
-                      letterSpacing: "-0.02em",
-                      lineHeight: 1.1,
-                    }}
-                  >
-                    {card.value}
-                  </span>
-                  <span
-                    style={{
-                      fontSize: "10.5px",
-                      fontWeight: 700,
-                      padding: "2px 6px",
-                      borderRadius: "999px",
-                      backgroundColor: card.positive ? "#dcfce7" : "#fee2e2",
-                      color: card.positive ? "#15803d" : "#b91c1c",
-                    }}
+                    className={`top-card-badge ${
+                      card.positive ? "is-positive" : "is-negative"
+                    }`}
                   >
                     {card.change}
                   </span>
@@ -961,115 +675,36 @@ export default function Admindashboard() {
       </div>
 
       {/* Bottom 4 Detail Cards with "View All" */}
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
-          gap: "16px",
-          marginBottom: "20px",
-        }}
-      >
+      <div className="detail-cards-grid">
         {detailCards.map((item) => {
           const IconComponent = item.icon;
           return (
-            <div
-              key={item.id}
-              style={{
-                backgroundColor: "#ffffff",
-                border: "1px solid #e2e8f0",
-                borderRadius: "14px",
-                padding: "18px 20px",
-                boxShadow: "0 1px 3px rgba(15, 23, 42, 0.04)",
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "space-between",
-                gap: "16px",
-              }}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "flex-start",
-                  justifyContent: "space-between",
-                  gap: "12px",
-                }}
-              >
+            <div key={item.id} className="detail-card">
+              <div className="detail-card-top">
                 <div>
-                  <div
-                    style={{
-                      fontSize: "23px",
-                      fontWeight: 700,
-                      color: "#0f172a",
-                      lineHeight: 1.2,
-                    }}
-                  >
-                    {item.value}
-                  </div>
-                  <div
-                    style={{
-                      marginTop: "5px",
-                      fontSize: "13.5px",
-                      fontWeight: 500,
-                      color: "#64748b",
-                    }}
-                  >
-                    {item.title}
-                  </div>
+                  <div className="detail-card-value">{item.value}</div>
+                  <div className="detail-card-title">{item.title}</div>
                 </div>
 
-                <div
-                  style={{
-                    width: "40px",
-                    height: "40px",
-                    borderRadius: "10px",
-                    backgroundColor: item.iconBg,
-                    color: item.iconColor,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    flexShrink: 0,
-                  }}
-                >
+                <div className={`detail-card-icon detail-card-icon--${item.variant}`}>
                   <IconComponent size={19} />
                 </div>
               </div>
 
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: "12px",
-                  paddingTop: "2px",
-                }}
-              >
-                <div style={{ fontSize: "12.5px", color: "#64748b" }}>
+              <div className="detail-card-bottom">
+                <div className="detail-card-comparison">
                   <span
-                    style={{
-                      color: item.positive ? "#10b981" : "#f43f5e",
-                      fontWeight: 600,
-                      marginRight: "4px",
-                    }}
+                    className={item.positive ? "text-positive" : "text-negative"}
                   >
                     {item.change}
-                  </span>
+                  </span>{" "}
                   {item.comparisonText}
                 </div>
 
                 <button
                   type="button"
                   onClick={() => setSelectedItem(item)}
-                  style={{
-                    background: "none",
-                    border: "none",
-                    padding: "2px 0",
-                    fontSize: "12.5px",
-                    fontWeight: 600,
-                    color: "#1e293b",
-                    textDecoration: "underline",
-                    textUnderlineOffset: "3px",
-                    cursor: "pointer",
-                  }}
+                  className="view-all-btn"
                 >
                   View All
                 </button>
@@ -1080,63 +715,17 @@ export default function Admindashboard() {
       </div>
 
       {/* Lower Analytics Row: Sales & Purchase + Right Column */}
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "minmax(0, 1.45fr) minmax(0, 1fr)",
-          gap: "18px",
-          alignItems: "start",
-        }}
-      >
-        {/* Left: Sales & Purchase Card */}
-        <div
-          style={{
-            backgroundColor: "#ffffff",
-            border: "1px solid #e2e8f0",
-            borderRadius: "14px",
-            padding: "20px 22px",
-            boxShadow: "0 1px 3px rgba(15, 23, 42, 0.04)",
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: "12px",
-              marginBottom: "18px",
-            }}
-          >
-            <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-              <div
-                style={{
-                  width: "30px",
-                  height: "30px",
-                  borderRadius: "8px",
-                  backgroundColor: "#fff7ed",
-                  border: "1px solid #fed7aa",
-                  color: "#ea580c",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
+      <div className="analytics-grid">
+        <div className="analytics-card">
+          <div className="analytics-header">
+            <div className="analytics-title-group">
+              <div className="analytics-title-icon">
                 <ShoppingCart size={15} />
               </div>
-              <h2
-                style={{
-                  margin: 0,
-                  fontSize: "17px",
-                  fontWeight: 700,
-                  color: "#0f172a",
-                }}
-              >
-                Sales &amp; Purchase
-              </h2>
+              <h2 className="analytics-title">Sales &amp; Purchase</h2>
             </div>
 
-            <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
+            <div className="range-tabs">
               {RANGE_OPTIONS.map((range) => {
                 const active = selectedRange === range;
                 return (
@@ -1144,17 +733,7 @@ export default function Admindashboard() {
                     key={range}
                     type="button"
                     onClick={() => setSelectedRange(range)}
-                    style={{
-                      border: "none",
-                      borderRadius: "6px",
-                      padding: "5px 9px",
-                      fontSize: "11.5px",
-                      fontWeight: 700,
-                      cursor: "pointer",
-                      backgroundColor: active ? "#ea580c" : "transparent",
-                      color: active ? "#ffffff" : "#475569",
-                      transition: "background-color 0.15s ease",
-                    }}
+                    className={`range-tab ${active ? "is-active" : ""}`}
                   >
                     {range}
                   </button>
@@ -1163,121 +742,32 @@ export default function Admindashboard() {
             </div>
           </div>
 
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "28px",
-              backgroundColor: "#f8fafc",
-              border: "1px solid #f1f5f9",
-              borderRadius: "10px",
-              padding: "12px 16px",
-              marginBottom: "18px",
-            }}
-          >
+          <div className="totals-strip">
             <div>
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "6px",
-                  fontSize: "12px",
-                  color: "#64748b",
-                  fontWeight: 500,
-                }}
-              >
-                <span
-                  style={{
-                    width: "7px",
-                    height: "7px",
-                    borderRadius: "999px",
-                    backgroundColor: "#cbd5e1",
-                  }}
-                />
+              <div className="totals-label">
+                <span className="totals-dot totals-dot--purchase" />
                 Total Purchase
               </div>
-              <div
-                style={{
-                  marginTop: "4px",
-                  fontSize: "20px",
-                  fontWeight: 700,
-                  color: "#0f172a",
-                }}
-              >
-                {chartData.totalPurchase}
-              </div>
+              <div className="totals-value">{chartData.totalPurchase}</div>
             </div>
 
             <div>
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "6px",
-                  fontSize: "12px",
-                  color: "#64748b",
-                  fontWeight: 500,
-                }}
-              >
-                <span
-                  style={{
-                    width: "7px",
-                    height: "7px",
-                    borderRadius: "999px",
-                    backgroundColor: "#f97316",
-                  }}
-                />
+              <div className="totals-label">
+                <span className="totals-dot totals-dot--sales" />
                 Total Sales
               </div>
-              <div
-                style={{
-                  marginTop: "4px",
-                  fontSize: "20px",
-                  fontWeight: 700,
-                  color: "#0f172a",
-                }}
-              >
-                {chartData.totalSales}
-              </div>
+              <div className="totals-value">{chartData.totalSales}</div>
             </div>
           </div>
 
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "34px minmax(0, 1fr)",
-              gap: "10px",
-              alignItems: "stretch",
-              height: "230px",
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "space-between",
-                fontSize: "11px",
-                color: "#64748b",
-                textAlign: "right",
-                paddingBottom: "22px",
-              }}
-            >
+          <div className="bar-chart-layout">
+            <div className="bar-chart-yaxis">
               {yTicks.map((tick) => (
                 <span key={tick}>{tick}</span>
               ))}
             </div>
 
-            <div
-              style={{
-                position: "relative",
-                display: "flex",
-                alignItems: "flex-end",
-                justifyContent: "space-between",
-                gap: "8px",
-                paddingBottom: "22px",
-                borderBottom: "1px solid #e2e8f0",
-              }}
-            >
+            <div className="bar-chart-columns">
               {chartData.bars.map((bar) => {
                 const purchasePct = Math.min(
                   100,
@@ -1291,64 +781,27 @@ export default function Admindashboard() {
                 return (
                   <div
                     key={bar.label}
-                    style={{
-                      flex: 1,
-                      height: "100%",
-                      display: "flex",
-                      flexDirection: "column",
-                      alignItems: "center",
-                      justifyContent: "flex-end",
-                      position: "relative",
-                    }}
+                    className="bar-chart-col"
                     title={`${bar.label}: Purchase ${bar.purchase}K | Sales ${bar.sales}K`}
                   >
-                    <div
-                      style={{
-                        width: "100%",
-                        maxWidth: "24px",
-                        height: "100%",
-                        display: "flex",
-                        alignItems: "flex-end",
-                        justifyContent: "center",
-                        position: "relative",
-                      }}
-                    >
+                    <div className="bar-chart-track">
                       <div
-                        style={{
-                          width: "100%",
-                          height: `${purchasePct}%`,
-                          backgroundColor: "#ffedd5",
-                          borderRadius: "6px 6px 0 0",
-                          position: "relative",
-                          display: "flex",
-                          alignItems: "flex-end",
-                        }}
+                        className="bar-purchase"
+                        style={{ height: `${purchasePct}%` }}
                       >
                         <div
+                          className="bar-sales"
                           style={{
-                            width: "100%",
                             height: `${Math.min(
                               100,
                               (salesPct / purchasePct) * 100
                             )}%`,
-                            backgroundColor: "#f59e0b",
-                            borderRadius: "6px 6px 0 0",
                           }}
                         />
                       </div>
                     </div>
 
-                    <span
-                      style={{
-                        position: "absolute",
-                        bottom: "-20px",
-                        fontSize: "11px",
-                        color: "#64748b",
-                        fontWeight: 500,
-                      }}
-                    >
-                      {bar.label}
-                    </span>
+                    <span className="bar-chart-label">{bar.label}</span>
                   </div>
                 );
               })}
@@ -1356,211 +809,59 @@ export default function Admindashboard() {
           </div>
         </div>
 
-        {/* Right Column: Overall Information + Customers Overview */}
-        <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
-          <div
-            style={{
-              backgroundColor: "#ffffff",
-              border: "1px solid #e2e8f0",
-              borderRadius: "14px",
-              padding: "18px 20px",
-              boxShadow: "0 1px 3px rgba(15, 23, 42, 0.04)",
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "8px",
-                marginBottom: "14px",
-              }}
-            >
-              <Info size={16} color="#2563eb" />
-              <h2
-                style={{
-                  margin: 0,
-                  fontSize: "16px",
-                  fontWeight: 700,
-                  color: "#0f172a",
-                }}
-              >
-                Overall Information
-              </h2>
+        <div className="analytics-side-col">
+          <div className="analytics-card">
+            <div className="side-card-header">
+              <Info size={16} className="info-icon" />
+              <h2 className="side-card-title">Overall Information</h2>
             </div>
 
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
-                gap: "10px",
-              }}
-            >
-              <div
-                style={{
-                  backgroundColor: "#f8fafc",
-                  border: "1px solid #e2e8f0",
-                  borderRadius: "10px",
-                  padding: "12px 10px",
-                  textAlign: "center",
-                }}
-              >
-                <UserCheck
-                  size={17}
-                  color="#0284c7"
-                  style={{ margin: "0 auto 6px" }}
-                />
-                <div style={{ fontSize: "11.5px", color: "#64748b" }}>
-                  Suppliers
-                </div>
-                <div
-                  style={{
-                    marginTop: "3px",
-                    fontSize: "16px",
-                    fontWeight: 700,
-                    color: "#0f172a",
-                  }}
-                >
-                  6987
-                </div>
+            <div className="overall-info-grid">
+              <div className="overall-info-item">
+                <UserCheck size={17} className="overall-icon overall-icon--suppliers" />
+                <div className="overall-label">Suppliers</div>
+                <div className="overall-value">6987</div>
               </div>
 
-              <div
-                style={{
-                  backgroundColor: "#f8fafc",
-                  border: "1px solid #e2e8f0",
-                  borderRadius: "10px",
-                  padding: "12px 10px",
-                  textAlign: "center",
-                }}
-              >
-                <Users
-                  size={17}
-                  color="#ea580c"
-                  style={{ margin: "0 auto 6px" }}
-                />
-                <div style={{ fontSize: "11.5px", color: "#64748b" }}>
-                  Customer
-                </div>
-                <div
-                  style={{
-                    marginTop: "3px",
-                    fontSize: "16px",
-                    fontWeight: 700,
-                    color: "#0f172a",
-                  }}
-                >
-                  4896
-                </div>
+              <div className="overall-info-item">
+                <Users size={17} className="overall-icon overall-icon--customer" />
+                <div className="overall-label">Customer</div>
+                <div className="overall-value">4896</div>
               </div>
 
-              <div
-                style={{
-                  backgroundColor: "#f8fafc",
-                  border: "1px solid #e2e8f0",
-                  borderRadius: "10px",
-                  padding: "12px 10px",
-                  textAlign: "center",
-                }}
-              >
-                <ShoppingCart
-                  size={17}
-                  color="#0f766e"
-                  style={{ margin: "0 auto 6px" }}
-                />
-                <div style={{ fontSize: "11.5px", color: "#64748b" }}>
-                  Orders
-                </div>
-                <div
-                  style={{
-                    marginTop: "3px",
-                    fontSize: "16px",
-                    fontWeight: 700,
-                    color: "#0f172a",
-                  }}
-                >
-                  487
-                </div>
+              <div className="overall-info-item">
+                <ShoppingCart size={17} className="overall-icon overall-icon--orders" />
+                <div className="overall-label">Orders</div>
+                <div className="overall-value">487</div>
               </div>
             </div>
           </div>
 
-          <div
-            style={{
-              backgroundColor: "#ffffff",
-              border: "1px solid #e2e8f0",
-              borderRadius: "14px",
-              padding: "18px 20px",
-              boxShadow: "0 1px 3px rgba(15, 23, 42, 0.04)",
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: "10px",
-                marginBottom: "14px",
-              }}
-            >
-              <h2
-                style={{
-                  margin: 0,
-                  fontSize: "16px",
-                  fontWeight: 700,
-                  color: "#0f172a",
-                }}
-              >
-                Customers Overview
-              </h2>
+          <div className="analytics-card">
+            <div className="customers-header">
+              <h2 className="side-card-title">Customers Overview</h2>
 
-              <div style={{ position: "relative", display: "inline-flex" }}>
+              <div className="period-select-wrap">
                 <select
                   aria-label="Customers Overview Period"
                   value={customerPeriod}
                   onChange={(e) => setCustomerPeriod(e.target.value)}
-                  style={{
-                    appearance: "none",
-                    backgroundColor: "#ffffff",
-                    border: "1px solid #e2e8f0",
-                    borderRadius: "8px",
-                    padding: "5px 26px 5px 10px",
-                    fontSize: "12px",
-                    fontWeight: 600,
-                    color: "#334155",
-                    cursor: "pointer",
-                  }}
+                  className="period-select"
                 >
                   <option value="Today">Today</option>
                   <option value="This Week">This Week</option>
                   <option value="This Month">This Month</option>
                 </select>
-                <ChevronDown
-                  size={13}
-                  color="#64748b"
-                  style={{
-                    position: "absolute",
-                    right: "8px",
-                    top: "50%",
-                    transform: "translateY(-50%)",
-                    pointerEvents: "none",
-                  }}
-                />
+                <ChevronDown size={13} className="period-select-icon" />
               </div>
             </div>
 
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: "16px",
-              }}
-            >
+            <div className="customers-body">
               <svg
                 width="132"
                 height="132"
                 viewBox="0 0 132 132"
-                style={{ flexShrink: 0 }}
+                className="customers-gauge"
               >
                 <circle
                   cx="66"
@@ -1604,83 +905,27 @@ export default function Admindashboard() {
                 />
               </svg>
 
-              <div
-                style={{
-                  flex: 1,
-                  display: "grid",
-                  gridTemplateColumns: "1fr 1fr",
-                  gap: "12px",
-                  textAlign: "center",
-                }}
-              >
+              <div className="customers-stats">
                 <div>
-                  <div
-                    style={{
-                      fontSize: "20px",
-                      fontWeight: 700,
-                      color: "#0f172a",
-                    }}
-                  >
+                  <div className="customer-stat-value">
                     {customerStats.firstTime}
                   </div>
-                  <div
-                    style={{
-                      marginTop: "2px",
-                      fontSize: "12px",
-                      color: "#ea580c",
-                      fontWeight: 600,
-                    }}
-                  >
+                  <div className="customer-stat-label customer-stat-label--first">
                     First Time
                   </div>
-                  <span
-                    style={{
-                      display: "inline-block",
-                      marginTop: "6px",
-                      fontSize: "11px",
-                      fontWeight: 700,
-                      padding: "2px 7px",
-                      borderRadius: "999px",
-                      backgroundColor: "#dcfce7",
-                      color: "#15803d",
-                    }}
-                  >
+                  <span className="customer-pill customer-pill--first">
                     {customerStats.firstTimeBadge}
                   </span>
                 </div>
 
                 <div>
-                  <div
-                    style={{
-                      fontSize: "20px",
-                      fontWeight: 700,
-                      color: "#0f172a",
-                    }}
-                  >
+                  <div className="customer-stat-value">
                     {customerStats.returnCount}
                   </div>
-                  <div
-                    style={{
-                      marginTop: "2px",
-                      fontSize: "12px",
-                      color: "#0d9488",
-                      fontWeight: 600,
-                    }}
-                  >
+                  <div className="customer-stat-label customer-stat-label--return">
                     Return
                   </div>
-                  <span
-                    style={{
-                      display: "inline-block",
-                      marginTop: "6px",
-                      fontSize: "11px",
-                      fontWeight: 700,
-                      padding: "2px 7px",
-                      borderRadius: "999px",
-                      backgroundColor: "#ccfbf1",
-                      color: "#0f766e",
-                    }}
-                  >
+                  <span className="customer-pill customer-pill--return">
                     {customerStats.returnBadge}
                   </span>
                 </div>
@@ -1697,135 +942,40 @@ export default function Admindashboard() {
           aria-modal="true"
           aria-labelledby="view-all-modal-title"
           onClick={() => setSelectedItem(null)}
-          style={{
-            position: "fixed",
-            inset: 0,
-            backgroundColor: "rgba(15, 23, 42, 0.5)",
-            backdropFilter: "blur(2px)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: "16px",
-            zIndex: 50,
-          }}
+          className="modal-backdrop"
         >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            style={{
-              width: "100%",
-              maxWidth: "460px",
-              backgroundColor: "#ffffff",
-              borderRadius: "16px",
-              border: "1px solid #e2e8f0",
-              boxShadow: "0 20px 40px rgba(15, 23, 42, 0.2)",
-              overflow: "hidden",
-            }}
-          >
-            <div
-              style={{
-                padding: "18px 22px",
-                borderBottom: "1px solid #e2e8f0",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: "12px",
-              }}
-            >
+          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
               <div>
-                <h2
-                  id="view-all-modal-title"
-                  style={{
-                    margin: 0,
-                    fontSize: "18px",
-                    fontWeight: 700,
-                    color: "#0f172a",
-                  }}
-                >
+                <h2 id="view-all-modal-title" className="modal-title">
                   {activeModalItem.modalHeading}
                 </h2>
-                <p
-                  style={{
-                    margin: "4px 0 0",
-                    fontSize: "12.5px",
-                    color: "#64748b",
-                  }}
-                >
-                  Date: {selectedFullLabel}
-                </p>
+                <p className="modal-date">Date: {selectedFullLabel}</p>
               </div>
 
               <button
                 type="button"
                 aria-label="Close popup"
                 onClick={() => setSelectedItem(null)}
-                style={{
-                  width: "34px",
-                  height: "34px",
-                  borderRadius: "8px",
-                  border: "1px solid #e2e8f0",
-                  backgroundColor: "#f8fafc",
-                  color: "#475569",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  cursor: "pointer",
-                }}
+                className="modal-close-icon-btn"
               >
                 <X size={18} />
               </button>
             </div>
 
-            <div style={{ padding: "20px 22px" }}>
-              <div
-                style={{
-                  backgroundColor: "#f8fafc",
-                  border: "1px solid #e2e8f0",
-                  borderRadius: "12px",
-                  padding: "16px",
-                  marginBottom: "16px",
-                }}
-              >
-                <div
-                  style={{
-                    fontSize: "12px",
-                    fontWeight: 600,
-                    color: "#64748b",
-                    textTransform: "uppercase",
-                    letterSpacing: "0.04em",
-                  }}
-                >
+            <div className="modal-body">
+              <div className="modal-highlight">
+                <div className="modal-highlight-label">
                   {activeModalItem.todayLabel}
                 </div>
-                <div
-                  style={{
-                    marginTop: "6px",
-                    display: "flex",
-                    alignItems: "baseline",
-                    justifyContent: "space-between",
-                    gap: "12px",
-                  }}
-                >
-                  <span
-                    style={{
-                      fontSize: "30px",
-                      fontWeight: 800,
-                      color: "#0f172a",
-                    }}
-                  >
+                <div className="modal-highlight-row">
+                  <span className="modal-highlight-value">
                     {activeModalItem.todayValue}
                   </span>
                   <span
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: "4px",
-                      fontSize: "12px",
-                      fontWeight: 700,
-                      padding: "4px 10px",
-                      borderRadius: "999px",
-                      backgroundColor: activeModalItem.badgeBg,
-                      color: activeModalItem.badgeColor,
-                    }}
+                    className={`modal-badge ${
+                      activeModalItem.positive ? "is-positive" : "is-negative"
+                    }`}
                   >
                     <TrendingUp size={13} />
                     {activeModalItem.change} {activeModalItem.comparisonText}
@@ -1833,71 +983,22 @@ export default function Admindashboard() {
                 </div>
               </div>
 
-              <p
-                style={{
-                  margin: "0 0 16px",
-                  fontSize: "13.5px",
-                  lineHeight: 1.55,
-                  color: "#475569",
-                }}
-              >
-                {activeModalItem.summary}
-              </p>
+              <p className="modal-summary">{activeModalItem.summary}</p>
 
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "repeat(3, 1fr)",
-                  gap: "10px",
-                  marginBottom: "20px",
-                }}
-              >
+              <div className="modal-metrics-grid">
                 {activeModalItem.metrics.map((metric) => (
-                  <div
-                    key={metric.label}
-                    style={{
-                      border: "1px solid #e2e8f0",
-                      borderRadius: "10px",
-                      padding: "10px",
-                      backgroundColor: "#ffffff",
-                    }}
-                  >
-                    <div
-                      style={{
-                        fontSize: "11px",
-                        color: "#64748b",
-                        marginBottom: "4px",
-                      }}
-                    >
-                      {metric.label}
-                    </div>
-                    <div
-                      style={{
-                        fontSize: "14px",
-                        fontWeight: 700,
-                        color: "#0f172a",
-                      }}
-                    >
-                      {metric.value}
-                    </div>
+                  <div key={metric.label} className="modal-metric-box">
+                    <div className="modal-metric-label">{metric.label}</div>
+                    <div className="modal-metric-value">{metric.value}</div>
                   </div>
                 ))}
               </div>
 
-              <div style={{ display: "flex", justifyContent: "flex-end" }}>
+              <div className="modal-footer">
                 <button
                   type="button"
                   onClick={() => setSelectedItem(null)}
-                  style={{
-                    backgroundColor: "#0f172a",
-                    color: "#ffffff",
-                    border: "none",
-                    borderRadius: "10px",
-                    padding: "10px 18px",
-                    fontSize: "13.5px",
-                    fontWeight: 600,
-                    cursor: "pointer",
-                  }}
+                  className="modal-close-btn"
                 >
                   Close
                 </button>
