@@ -110,7 +110,7 @@ function Login() {
         setError("Invalid email or password.");
 
       } else if (err.response?.status === 403) {
-        setError("Unable to connect to server. Please check your backend");
+    setError("Access denied (403). Please check your credentials or server permissions.");
 
       } else if (err.response) {
         setError(

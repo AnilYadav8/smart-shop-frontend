@@ -262,12 +262,21 @@ import Signup from "./pages/Signup";
 import SuperAdminDashboard from "./Components/SuperAdminDashboard";
 import CompanyManagement from "./Components/CompanyManagement";
 import ShopManagement from "./Components/ShopManagement";
+import CategoryManagement from "./Components/CategoryManagement";
+
 import Inventory from "./Inventory";
 import PaymentManagement from "./Components/PaymentManagement";
+import ProductManagement from "./Components/ProductManagement";
 import FeatureManagement from "./Components/FeatureManagement";
 import SupportManagement from "./Components/SupportManagement";
 import Subscriptions from "./Components/Subscriptions";
+
 import Navbar from "./Components/Navbar";
+
+
+// import Navbar from "./Components/Navbar";
+
+
 import Sidebar, { menuRoutes } from "./Components/Sidebar";
 import Admindashboard from "./Components/Admindashboard";
 
@@ -275,6 +284,7 @@ import {
   DashboardProvider,
   useDashboardContext
 } from "./Components/DashboardContext";
+
 
 function DashboardLayout() {
   const navigate = useNavigate();
@@ -304,6 +314,8 @@ function DashboardLayout() {
     <div className="min-h-screen bg-slate-50">
 
       {/* SIDEBAR */}
+=======
+
       <Sidebar
         sidebarOpen={sidebarOpen}
         setSidebarOpen={setSidebarOpen}
@@ -315,14 +327,14 @@ function DashboardLayout() {
 
       {/* MAIN CONTENT */}
       <div
-        className={`min-h-screen transition-all duration-300 ${
-          sidebarOpen
-            ? isCollapsed
-              ? "md:ml-[76px]"
-              : "md:ml-[250px]"
-            : ""
-        }`}
-      >
+  className={`min-h-screen transition-all duration-300 ${
+    sidebarOpen
+      ? isCollapsed
+        ? "md:ml-[76px]"
+        : "md:ml-[250px]"
+      : ""
+  }`}
+>
 
         {/* NAVBAR */}
         <Navbar
@@ -349,10 +361,13 @@ function DashboardLayout() {
   );
 }
 
+
 function DashboardHomeRoute() {
   const { renderDashboardHome } = useOutletContext();
+
   return renderDashboardHome();
 }
+
 
 function CompanyRoute() {
   const {
@@ -369,6 +384,7 @@ function CompanyRoute() {
     />
   );
 }
+
 
 function ShopRoute() {
   const {
@@ -388,6 +404,7 @@ function ShopRoute() {
   );
 }
 
+
 function AdminDashboardRoute() {
   const navigate = useNavigate();
   const context = useDashboardContext() || {};
@@ -399,6 +416,7 @@ function AdminDashboardRoute() {
     />
   );
 }
+
 
 function SectionPlaceholder({ title }) {
   return (
@@ -414,6 +432,7 @@ function SectionPlaceholder({ title }) {
   );
 }
 
+
 function DashboardRoutes() {
   return (
     <DashboardProvider>
@@ -421,6 +440,7 @@ function DashboardRoutes() {
     </DashboardProvider>
   );
 }
+
 
 function App() {
   return (
@@ -432,7 +452,9 @@ function App() {
       />
 
       <Route path="/login" element={<Login />} />
+
       <Route path="/signup" element={<Signup />} />
+
 
       <Route element={<DashboardRoutes />}>
 
@@ -443,6 +465,13 @@ function App() {
         />
 
         {/* SUPER ADMIN ROUTES */}
+
+        <Route
+          path="/shop-dashboard"
+          element={<Admindashboard />}
+        />
+
+
         <Route element={<SuperAdminDashboard />}>
 
           <Route
@@ -466,9 +495,24 @@ function App() {
           />
 
           <Route
+            path="/users"
+            element={<SectionPlaceholder title="User Management" />}
+          />
+
+          {/* Category Management */}
+          <Route
+            path="/categories"
+            element={<CategoryManagement />}
+          />
+
+          <Route
             path="/payments"
             element={<PaymentManagement />}
           />
+
+          <Route path=
+          "/product-management"
+           element={<ProductManagement  title= " Product Management" />} />
 
           <Route
             path="/features"
@@ -476,6 +520,7 @@ function App() {
           />
 
           <Route
+
             path="/supports"
             element={<SupportManagement />}
           />
@@ -502,6 +547,7 @@ function App() {
 
         </Route>
       </Route>
+
 
       <Route
         path="*"
