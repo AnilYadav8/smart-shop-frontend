@@ -8,6 +8,7 @@ import { useState } from "react";
 import {
   Store,
   Users,
+  Tags,
   CreditCard,
   Settings,
   Package,
@@ -25,6 +26,7 @@ const menuItems = [
   { name: "Shop Management", icon: Store, group: "Main" },
   { name: "Inventory", icon: Package, group: "Management" },
   { name: "User Management", icon: Users, group: "Management" },
+  { name: "Category", icon: Tags, group: "Management" },
   { name: "Subscriptions", icon: CreditCard, group: "Management" },
   { name: "Payment Management", icon: CreditCard, group: "Management" },
   { name: "Feature Management", icon: Package, group: "Management" },
@@ -39,6 +41,7 @@ export const menuRoutes = {
   "Shop Management": "/shops",
   Inventory: "/inventory",
   "User Management": "/users",
+  "Category": "/categories",
   Subscriptions: "/subscriptions",
   "Payment Management": "/payments",
   "Feature Management": "/features",
