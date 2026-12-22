@@ -16,20 +16,24 @@ import Signup from "./pages/Signup";
 import SuperAdminDashboard from "./Components/SuperAdminDashboard";
 import CompanyManagement from "./Components/CompanyManagement";
 import ShopManagement from "./Components/ShopManagement";
+import CategoryManagement from "./Components/CategoryManagement";
+
 import Inventory from "./Inventory";
 import PaymentManagement from "./Components/PaymentManagement";
 import ProductManagement from "./Components/ProductManagement";
 import FeatureManagement from "./Components/FeatureManagement";
 import Subscriptions from "./Components/Subscriptions";
-import Navbar from "./Components/Navbar";
+
+// import Navbar from "./Components/Navbar";
+
 import Sidebar, { menuRoutes } from "./Components/Sidebar";
 import Admindashboard from "./Components/Admindashboard";
-
 
 import {
   DashboardProvider,
   useDashboardContext
 } from "./Components/DashboardContext";
+
 
 function DashboardLayout() {
   const navigate = useNavigate();
@@ -45,6 +49,7 @@ function DashboardLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(
     () => window.innerWidth >= 768
   );
+
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -56,6 +61,7 @@ function DashboardLayout() {
 
   return (
     <div className="min-h-screen bg-slate-50">
+
       <Sidebar
         sidebarOpen={sidebarOpen}
         setSidebarOpen={setSidebarOpen}
@@ -67,35 +73,28 @@ function DashboardLayout() {
 
       <div
         className={`min-h-screen transition-all duration-300 ${
-          sidebarOpen ? (isCollapsed ? "md:ml-[76px]" : "md:ml-[250px]") : ""
+          sidebarOpen
+            ? (isCollapsed ? "md:ml-[76px]" : "md:ml-[250px]")
+            : ""
         }`}
       >
-        <Navbar
-          sidebarOpen={sidebarOpen}
-          setSidebarOpen={setSidebarOpen}
-          globalSearch={globalSearch}
-          setGlobalSearch={setGlobalSearch}
-          openAddShop={openAddShop || (() => {})}
-          navigate={navigate}
-          notificationOpen={notificationOpen}
-          setNotificationOpen={setNotificationOpen}
-          lowStockProducts={lowStockProducts}
-          profileOpen={profileOpen}
-          setProfileOpen={setProfileOpen}
-        />
 
         <main className="p-3 sm:p-6">
           <Outlet />
         </main>
+
       </div>
     </div>
   );
 }
 
+
 function DashboardHomeRoute() {
   const { renderDashboardHome } = useOutletContext();
+
   return renderDashboardHome();
 }
+
 
 function CompanyRoute() {
   const {
@@ -112,6 +111,7 @@ function CompanyRoute() {
     />
   );
 }
+
 
 function ShopRoute() {
   const {
@@ -131,6 +131,7 @@ function ShopRoute() {
   );
 }
 
+
 function AdminDashboardRoute() {
   const navigate = useNavigate();
   const context = useDashboardContext() || {};
@@ -142,6 +143,7 @@ function AdminDashboardRoute() {
     />
   );
 }
+
 
 function SectionPlaceholder({ title }) {
   return (
@@ -157,6 +159,7 @@ function SectionPlaceholder({ title }) {
   );
 }
 
+
 function DashboardRoutes() {
   return (
     <DashboardProvider>
@@ -165,25 +168,30 @@ function DashboardRoutes() {
   );
 }
 
+
 function App() {
   return (
     <Routes>
+
       <Route
         path="/"
         element={<Navigate to="/login" replace />}
       />
 
       <Route path="/login" element={<Login />} />
+
       <Route path="/signup" element={<Signup />} />
 
+
       <Route element={<DashboardRoutes />}>
-        
-        <Route 
-         path="/shop-dashboard"
-         element={<Admindashboard/>} 
+
+        <Route
+          path="/shop-dashboard"
+          element={<Admindashboard />}
         />
-        
+
         <Route element={<SuperAdminDashboard />}>
+
           <Route
             path="/dashboard"
             element={<DashboardHomeRoute />}
@@ -205,6 +213,17 @@ function App() {
           />
 
           <Route
+            path="/users"
+            element={<SectionPlaceholder title="User Management" />}
+          />
+
+          {/* Category Management */}
+          <Route
+            path="/categories"
+            element={<CategoryManagement />}
+          />
+
+          <Route
             path="/payments"
             element={<PaymentManagement />}
           />
@@ -212,11 +231,6 @@ function App() {
           <Route
             path="/features"
             element={<FeatureManagement />}
-          />
-
-          <Route
-            path="/users"
-            element={<SectionPlaceholder title="User Management" />}
           />
 
           <Route
@@ -228,22 +242,21 @@ function App() {
             path="/reports"
             element={<SectionPlaceholder title="Reports" />}
           />
-          <Route path=
-          "/product-management"
-           element={<ProductManagement  title= " Product Management" />} />
-          
 
           <Route
             path="/settings"
             element={<SectionPlaceholder title="Settings" />}
           />
+
         </Route>
       </Route>
+
 
       <Route
         path="*"
         element={<Navigate to="/login" replace />}
       />
+
     </Routes>
   );
 }
