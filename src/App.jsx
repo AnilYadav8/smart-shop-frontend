@@ -18,6 +18,7 @@ import CompanyManagement from "./Components/CompanyManagement";
 import ShopManagement from "./Components/ShopManagement";
 import Inventory from "./Inventory";
 import PaymentManagement from "./Components/PaymentManagement";
+import ProductManagement from "./Components/ProductManagement";
 import FeatureManagement from "./Components/FeatureManagement";
 import Subscriptions from "./Components/Subscriptions";
 import Navbar from "./Components/Navbar";
@@ -227,6 +228,9 @@ function App() {
             path="/reports"
             element={<SectionPlaceholder title="Reports" />}
           />
+          <Route path=
+          "/product-management"
+           element={<ProductManagement  title= " Product Management" />} />
           
 
           <Route
