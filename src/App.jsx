@@ -228,6 +228,10 @@ function App() {
             element={<PaymentManagement />}
           />
 
+          <Route path=
+          "/product-management"
+           element={<ProductManagement  title= " Product Management" />} />
+
           <Route
             path="/features"
             element={<FeatureManagement />}
