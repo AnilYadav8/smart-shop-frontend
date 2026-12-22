@@ -23,8 +23,10 @@ import PaymentManagement from "./Components/PaymentManagement";
 import FeatureManagement from "./Components/FeatureManagement";
 import Subscriptions from "./Components/Subscriptions";
 
-import Navbar from "./Components/Navbar";
+// import Navbar from "./Components/Navbar";
+
 import Sidebar, { menuRoutes } from "./Components/Sidebar";
+import Admindashboard from "./Components/Admindashboard";
 
 import {
   DashboardProvider,
@@ -75,20 +77,6 @@ function DashboardLayout() {
             : ""
         }`}
       >
-
-        <Navbar
-          sidebarOpen={sidebarOpen}
-          setSidebarOpen={setSidebarOpen}
-          globalSearch={globalSearch}
-          setGlobalSearch={setGlobalSearch}
-          openAddShop={openAddShop || (() => {})}
-          navigate={navigate}
-          notificationOpen={notificationOpen}
-          setNotificationOpen={setNotificationOpen}
-          lowStockProducts={lowStockProducts}
-          profileOpen={profileOpen}
-          setProfileOpen={setProfileOpen}
-        />
 
         <main className="p-3 sm:p-6">
           <Outlet />
@@ -143,6 +131,19 @@ function ShopRoute() {
 }
 
 
+function AdminDashboardRoute() {
+  const navigate = useNavigate();
+  const context = useDashboardContext() || {};
+
+  return (
+    <Admindashboard
+      onNavigate={navigate}
+      stats={context.stats}
+    />
+  );
+}
+
+
 function SectionPlaceholder({ title }) {
   return (
     <div className="rounded-xl border border-slate-200 bg-white p-8">
@@ -182,6 +183,11 @@ function App() {
 
 
       <Route element={<DashboardRoutes />}>
+
+        <Route
+          path="/shop-dashboard"
+          element={<Admindashboard />}
+        />
 
         <Route element={<SuperAdminDashboard />}>
 
