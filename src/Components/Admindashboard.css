@@ -112,6 +112,114 @@
   font-weight: 700;
   color: #0f172a;
 }
+.calendar-selects {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.calendar-select-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.calendar-select {
+  appearance: none;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 5px 24px 5px 9px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #0f172a;
+  cursor: pointer;
+}
+
+.calendar-select:focus {
+  outline: none;
+  border-color: #ea580c;
+}
+
+.calendar-select-icon {
+  position: absolute;
+  right: 7px;
+  color: #64748b;
+  pointer-events: none;
+}
+.calendar-year-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-right: 8px;
+}
+
+.calendar-year-btn .calendar-select-icon {
+  position: static;
+}
+
+.calendar-year-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  width: 96px;
+  max-height: 196px;
+  overflow-y: auto;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.14);
+  padding: 4px;
+  z-index: 60;
+  overscroll-behavior: contain;
+}
+
+.calendar-year-menu::-webkit-scrollbar {
+  width: 6px;
+}
+
+.calendar-year-menu::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1;
+  border-radius: 999px;
+}
+.calendar-year-input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 4px 6px;
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #0f172a;
+  text-align: center;
+}
+
+.calendar-year-option {
+  width: 100%;
+  border: none;
+  background-color: transparent;
+  color: #1e293b;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: center;
+  padding: 6px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: block;
+}
+
+.calendar-year-option:hover {
+  background-color: #fff7ed;
+  color: #c2410c;
+}
+
+.calendar-year-option.is-selected {
+  background-color: #ea580c;
+  color: #ffffff;
+}
+
 
 .calendar-weekdays {
   display: grid;
