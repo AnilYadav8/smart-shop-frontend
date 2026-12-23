@@ -1112,3 +1112,11 @@
     flex-direction: column;
   }
 }
+
+.calendar-day:disabled,
+.calendar-nav-btn:disabled,
+.calendar-select option:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  pointer-events: none;
+}

@@ -434,12 +434,37 @@ export default function Admindashboard() {
   const [selectedItem, setSelectedItem] = useState(null);
   const [selectedRange, setSelectedRange] = useState("1Y");
   const [customerPeriod, setCustomerPeriod] = useState("Today");
-    const [yearMenuOpen, setYearMenuOpen] = useState(false);
+      const [yearMenuOpen, setYearMenuOpen] = useState(false);
+  const calendarPickerRef = useRef(null);
   const yearMenuRef = useRef(null);
   const activeYearBtnRef = useRef(null);
 
+  const currentYear = todayDate.getFullYear();
+  const currentMonth = todayDate.getMonth();
+  const isAtOrAfterCurrentMonth =
+    viewMonth.getFullYear() > currentYear ||
+    (viewMonth.getFullYear() === currentYear &&
+      viewMonth.getMonth() >= currentMonth);
+
   useEffect(() => {
-    if (!calendarOpen) setYearMenuOpen(false);
+    if (!calendarOpen) {
+      setYearMenuOpen(false);
+      return;
+    }
+
+    const handleOutsideCalendarClick = (e) => {
+      if (
+        calendarPickerRef.current &&
+        !calendarPickerRef.current.contains(e.target)
+      ) {
+        setCalendarOpen(false);
+        setYearMenuOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleOutsideCalendarClick);
+    return () =>
+      document.removeEventListener("mousedown", handleOutsideCalendarClick);
   }, [calendarOpen]);
 
   useEffect(() => {
@@ -456,6 +481,7 @@ export default function Admindashboard() {
   }, [yearMenuOpen]);
 
 
+
   const todayButtonLabel = formatButtonDate(todayDate);
   const selectedButtonLabel = formatButtonDate(selectedDate);
   const selectedFullLabel = formatFullDate(selectedDate);
@@ -467,15 +493,15 @@ export default function Admindashboard() {
   );
 
   const calendarCells = useMemo(() => buildCalendarCells(viewMonth), [viewMonth]);
-    const yearOptions = useMemo(() => {
-  const centerYear = viewMonth.getFullYear();
-  const currentYear = todayDate.getFullYear();
-  const minYear = Math.min(centerYear, currentYear) - 50;
-  const maxYear = Math.max(centerYear, currentYear) + 50;
-  const list = [];
-  for (let y = maxYear; y >= minYear; y--) list.push(y);
-  return list;
-}, [viewMonth, todayDate]);
+      const yearOptions = useMemo(() => {
+    const centerYear = viewMonth.getFullYear();
+    const maxYear = Math.min(centerYear, currentYear);
+    const minYear = maxYear - 50;
+    const list = [];
+    for (let y = currentYear; y >= minYear; y--) list.push(y);
+    return list;
+  }, [viewMonth, currentYear]);
+
 
 
 
@@ -530,20 +556,20 @@ export default function Admindashboard() {
   const innerOffset =
     innerCircumference * (1 - customerStats.returnRingPct / 100);
 
-    const handleSelectCalendarDate = (date) => {
+      const handleSelectCalendarDate = (date) => {
     const normalized = startOfDay(date);
+    if (normalized > todayDate) return;
     setSelectedDate(normalized);
     setViewMonth(new Date(normalized.getFullYear(), normalized.getMonth(), 1));
     setYearMenuOpen(false);
-    setCalendarOpen(false);
   };
 
   const handleJumpToToday = () => {
     setSelectedDate(todayDate);
     setViewMonth(new Date(todayDate.getFullYear(), todayDate.getMonth(), 1));
     setYearMenuOpen(false);
-    setCalendarOpen(false);
   };
+
 
 
   return (
@@ -560,8 +586,9 @@ export default function Admindashboard() {
           </p>
         </div>
 
-        {/* Single Calendar Button on Right Side */}
-        <div className="calendar-picker">
+                {/* Single Calendar Button on Right Side */}
+        <div className="calendar-picker" ref={calendarPickerRef}>
+
           <button
             type="button"
             aria-expanded={calendarOpen}
@@ -599,26 +626,47 @@ export default function Admindashboard() {
                 </button>
 
                                 <div className="calendar-selects">
-                  <div className="calendar-select-wrap">
+                                    <div className="calendar-select-wrap">
                     <select
                       aria-label="Select month"
-                      value={viewMonth.getMonth()}
-                      onChange={(e) =>
-                        setViewMonth(
-                          (prev) =>
-                            new Date(prev.getFullYear(), Number(e.target.value), 1)
-                        )
+                      value={
+                        viewMonth.getFullYear() === currentYear &&
+                        viewMonth.getMonth() > currentMonth
+                          ? currentMonth
+                          : viewMonth.getMonth()
                       }
+                      onChange={(e) => {
+                        const nextMonth = Number(e.target.value);
+                        if (
+                          viewMonth.getFullYear() === currentYear &&
+                          nextMonth > currentMonth
+                        ) {
+                          return;
+                        }
+                        setViewMonth(
+                          (prev) => new Date(prev.getFullYear(), nextMonth, 1)
+                        );
+                      }}
                       className="calendar-select"
                     >
-                      {MONTH_LABELS.map((label, idx) => (
-                        <option key={label} value={idx}>
-                          {label}
-                        </option>
-                      ))}
+                      {MONTH_LABELS.map((label, idx) => {
+                        const isFutureMonth =
+                          viewMonth.getFullYear() === currentYear &&
+                          idx > currentMonth;
+                        return (
+                          <option
+                            key={label}
+                            value={idx}
+                            disabled={isFutureMonth}
+                          >
+                            {label}
+                          </option>
+                        );
+                      })}
                     </select>
                     <ChevronDown size={12} className="calendar-select-icon" />
                   </div>
+
 
                                   <div className="calendar-select-wrap" ref={yearMenuRef}>
                   <button
@@ -638,22 +686,37 @@ export default function Admindashboard() {
                       aria-label="Year options"
                       className="calendar-year-menu"
                     >
-                      <input
-  key={viewMonth.getFullYear()}
-  type="number"
-  aria-label="Jump to year"
-  defaultValue={viewMonth.getFullYear()}
-  onKeyDown={(e) => {
-    if (e.key === "Enter") {
-      const parsed = parseInt(e.currentTarget.value, 10);
-      if (!Number.isNaN(parsed)) {
-        setViewMonth((prev) => new Date(parsed, prev.getMonth(), 1));
-        setYearMenuOpen(false);
-      }
-    }
-  }}
-  className="calendar-year-input"
-/>
+                                            <input
+                        key={viewMonth.getFullYear()}
+                        type="number"
+                        aria-label="Jump to year"
+                        max={currentYear}
+                        defaultValue={Math.min(
+                          viewMonth.getFullYear(),
+                          currentYear
+                        )}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            const parsed = parseInt(e.currentTarget.value, 10);
+                            if (!Number.isNaN(parsed)) {
+                              const clampedYear = Math.min(parsed, currentYear);
+                              const nextMonth =
+                                clampedYear === currentYear
+                                  ? Math.min(
+                                      viewMonth.getMonth(),
+                                      currentMonth
+                                    )
+                                  : viewMonth.getMonth();
+                              setViewMonth(
+                                new Date(clampedYear, nextMonth, 1)
+                              );
+                              setYearMenuOpen(false);
+                            }
+                          }
+                        }}
+                        className="calendar-year-input"
+                      />
+
 
                       {yearOptions.map((year) => {
                         const isCurrent = year === viewMonth.getFullYear();
@@ -664,12 +727,17 @@ export default function Admindashboard() {
                             type="button"
                             role="option"
                             aria-selected={isCurrent}
-                            onClick={() => {
-                              setViewMonth(
-                                (prev) => new Date(year, prev.getMonth(), 1)
-                              );
+                                                        onClick={() => {
+                              setViewMonth((prev) => {
+                                const nextMonth =
+                                  year === currentYear
+                                    ? Math.min(prev.getMonth(), currentMonth)
+                                    : prev.getMonth();
+                                return new Date(year, nextMonth, 1);
+                              });
                               setYearMenuOpen(false);
                             }}
+
                             className={`calendar-year-option ${
                               isCurrent ? "is-selected" : ""
                             }`}
@@ -686,19 +754,27 @@ export default function Admindashboard() {
                 </div>
 
 
-                <button
+                                <button
                   type="button"
                   aria-label="Next month"
+                  disabled={isAtOrAfterCurrentMonth}
                   onClick={() =>
-                    setViewMonth(
-                      (prev) =>
-                        new Date(prev.getFullYear(), prev.getMonth() + 1, 1)
-                    )
+                    setViewMonth((prev) => {
+                      if (
+                        prev.getFullYear() > currentYear ||
+                        (prev.getFullYear() === currentYear &&
+                          prev.getMonth() >= currentMonth)
+                      ) {
+                        return prev;
+                      }
+                      return new Date(prev.getFullYear(), prev.getMonth() + 1, 1);
+                    })
                   }
                   className="calendar-nav-btn"
                 >
                   <ChevronRight size={15} />
                 </button>
+
               </div>
 
               <div className="calendar-weekdays">
@@ -709,8 +785,9 @@ export default function Admindashboard() {
                 ))}
               </div>
 
-              <div className="calendar-grid">
+                            <div className="calendar-grid">
                 {calendarCells.map(({ date, inCurrentMonth }) => {
+                  const isFutureDate = startOfDay(date) > todayDate;
                   const isSelected = isSameDay(date, selectedDate);
                   const isTodayCell = isSameDay(date, todayDate);
 
@@ -719,6 +796,7 @@ export default function Admindashboard() {
                     !inCurrentMonth ? "is-outside" : "",
                     isTodayCell ? "is-today" : "",
                     isSelected ? "is-selected" : "",
+                    isFutureDate ? "is-disabled" : "",
                   ]
                     .filter(Boolean)
                     .join(" ");
@@ -727,6 +805,7 @@ export default function Admindashboard() {
                     <button
                       key={date.toISOString()}
                       type="button"
+                      disabled={isFutureDate}
                       onClick={() => handleSelectCalendarDate(date)}
                       className={cellClasses}
                     >
@@ -752,16 +831,9 @@ export default function Admindashboard() {
                       Today
                     </button>
                   )}
-
-                  <button
-                    type="button"
-                    onClick={() => setCalendarOpen(false)}
-                    className="calendar-close-btn"
-                  >
-                    Close
-                  </button>
                 </div>
               </div>
+
             </div>
           )}
         </div>
