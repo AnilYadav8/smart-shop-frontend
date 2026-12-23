@@ -45,32 +45,70 @@
 }
 
 .subcat-card {
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
   background: #fff;
   border: 1px solid #e2e8f0;
   border-radius: 12px;
-  overflow: hidden;
+  overflow-x: auto;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
 }
 
 .subcat-table {
   width: 100%;
   border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.subcat-table th:nth-child(1),
+.subcat-table td:nth-child(1) {
+  width: 30%;
+}
+
+.subcat-table th:nth-child(2),
+.subcat-table td:nth-child(2) {
+  width: 34%;
+}
+
+.subcat-table th:nth-child(3),
+.subcat-table td:nth-child(3) {
+  width: 20%;
+}
+
+.subcat-table th:nth-child(4),
+.subcat-table td:nth-child(4) {
+  width: 16%;
+  text-align: right;
 }
 
 .subcat-table th {
   text-align: left;
   font-size: 12px;
   font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
   color: #475569;
-  padding: 14px 20px;
+  padding: 13px 22px;
   border-bottom: 1px solid #e2e8f0;
   background: #f8fafc;
+  white-space: nowrap;
 }
 
 .subcat-table td {
-  padding: 14px 20px;
+  padding: 15px 22px;
   font-size: 14px;
   color: #334155;
   border-bottom: 1px solid #f1f5f9;
+  vertical-align: middle;
+}
+
+.subcat-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.subcat-table tbody tr:hover {
+  background: #f8fafc;
 }
 
 .subcat-strong {
@@ -84,7 +122,7 @@
 
 .subcat-badge {
   display: inline-block;
-  padding: 2px 10px;
+  padding: 3px 10px;
   border-radius: 999px;
   font-size: 12px;
   font-weight: 600;
@@ -97,9 +135,14 @@
   background: #fff;
   color: #dc2626;
   border-radius: 6px;
-  padding: 5px 10px;
+  padding: 5px 12px;
   font-size: 12px;
+  white-space: nowrap;
   cursor: pointer;
+}
+
+.subcat-delete-btn:hover {
+  background: #fef2f2;
 }
 
 .subcat-empty {
