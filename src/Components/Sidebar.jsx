@@ -27,7 +27,6 @@ const menuItems = [
   { name: "Shop Management", icon: Store, group: "Main" },
   { name: "Inventory", icon: Package, group: "Management" },
   { name: "User Management", icon: Users, group: "Management" },
-  { name: "Category", icon: Tags, group: "Management" },
   { name: "Subscriptions", icon: CreditCard, group: "Management" },
   { name: "Payment Management", icon: CreditCard, group: "Management" },
  { name: "Product Management", icon: PackageSearch, group: "Management" },
