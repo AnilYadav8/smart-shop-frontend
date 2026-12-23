@@ -353,19 +353,22 @@ import {
 const superAdminMenu = [
   { name: "Company Management", icon: Building2, group: "Main" },
   { name: "User Management", icon: Users, group: "Management" },
-  { name: "Category", icon: Tags, group: "Management" },
+
   { name: "Subscriptions", icon: CreditCard, group: "Management" },
   { name: "Payment Management", icon: CreditCard, group: "Management" },
-  { name: "Product Management", icon: PackageSearch, group: "Management" },
+ 
   { name: "Feature Management", icon: Package, group: "Management" },
   { name: "Support Management", icon: Users, group: "Management" },
   { name: "Reports", icon: BarChart3, group: "Management" },
-  { name: "Admin Dashboard", icon: LayoutDashboard, group: "Main" },
+ 
   { name: "Settings", icon: Settings, group: "Other" }
 ];
 
 // Admin User Menu
 const adminMenu = [
+   { name: "Admin Dashboard", icon: LayoutDashboard, group: "Main" },
+    { name: "Product Management", icon: PackageSearch, group: "Management" },
+      { name: "Category", icon: Tags, group: "Management" },
   { name: "Inventory", icon: Package, group: "Management" },
   { name: "Reports", icon: BarChart3, group: "Management" }
 ];
