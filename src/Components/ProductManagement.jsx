@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Package,
   FolderTree,
@@ -211,6 +212,7 @@ function MultiSelectDropdown({
 }
 
 export default function ProductManagement() {
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState("product");
   const [selectedCategories, setSelectedCategories] = useState([]);
   const [selectedBrands, setSelectedBrands] = useState([]);
@@ -346,12 +348,19 @@ export default function ProductManagement() {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
             return (
-              <button
+                            <button
                 key={tab.id}
                 type="button"
-                onClick={() => setActiveTab(tab.id)}
+                onClick={() => {
+                  if (tab.id === "category") {
+                    navigate("/categories");
+                    return;
+                  }
+                  setActiveTab(tab.id);
+                }}
                 className={`pm-tab-btn ${isActive ? "is-active" : ""}`}
               >
+
                 <Icon size={15} />
                 <span>{tab.label}</span>
               </button>
