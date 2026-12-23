@@ -17,6 +17,8 @@ import SuperAdminDashboard from "./Components/SuperAdminDashboard";
 import CompanyManagement from "./Components/CompanyManagement";
 import ShopManagement from "./Components/ShopManagement";
 import CategoryManagement from "./Components/CategoryManagement";
+import SubcategoryManagement from "./Components/SubcategoryManagement";
+
 
 import Inventory from "./Inventory";
 import PaymentManagement from "./Components/PaymentManagement";
@@ -222,6 +224,11 @@ function App() {
             path="/categories"
             element={<CategoryManagement />}
           />
+          <Route
+            path="/subcategories"
+            element={<SubcategoryManagement />}
+          />
+
 
           <Route
             path="/payments"

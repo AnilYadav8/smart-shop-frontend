@@ -348,7 +348,7 @@ export default function ProductManagement() {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
             return (
-                            <button
+                                          <button
                 key={tab.id}
                 type="button"
                 onClick={() => {
@@ -356,10 +356,15 @@ export default function ProductManagement() {
                     navigate("/categories");
                     return;
                   }
+                  if (tab.id === "subcategory") {
+                    navigate("/subcategories");
+                    return;
+                  }
                   setActiveTab(tab.id);
                 }}
                 className={`pm-tab-btn ${isActive ? "is-active" : ""}`}
               >
+
 
                 <Icon size={15} />
                 <span>{tab.label}</span>
