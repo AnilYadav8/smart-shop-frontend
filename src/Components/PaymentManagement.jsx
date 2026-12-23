@@ -1393,11 +1393,7 @@ function PaymentManagement() {
       {/* Page Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <div className="flex items-center gap-2 text-xs font-medium text-slate-400">
-            <span>Super Admin</span>
-            <ChevronRight size={13} />
-            <span className="text-orange-600">Payments</span>
-          </div>
+          
 
           <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-800">
             Payment Management

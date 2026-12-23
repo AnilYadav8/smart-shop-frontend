@@ -1,5 +1,10 @@
 
+
+
+
+
 import { useState } from "react";
+
 import {
   Routes,
   Route,
@@ -18,13 +23,20 @@ import CompanyManagement from "./Components/CompanyManagement";
 import ShopManagement from "./Components/ShopManagement";
 import CategoryManagement from "./Components/CategoryManagement";
 
+import GlobalBackground from "./Components/common/GlobalBackground";
+
 import Inventory from "./Inventory";
 import PaymentManagement from "./Components/PaymentManagement";
 import ProductManagement from "./Components/ProductManagement";
 import FeatureManagement from "./Components/FeatureManagement";
+import SupportManagement from "./Components/SupportManagement";
 import Subscriptions from "./Components/Subscriptions";
 
+import Navbar from "./Components/Navbar";
+
+
 // import Navbar from "./Components/Navbar";
+
 
 import Sidebar, { menuRoutes } from "./Components/Sidebar";
 import Admindashboard from "./Components/Admindashboard";
@@ -33,6 +45,7 @@ import {
   DashboardProvider,
   useDashboardContext
 } from "./Components/DashboardContext";
+
 
 
 function DashboardLayout() {
@@ -60,29 +73,52 @@ function DashboardLayout() {
     ) || "Dashboard";
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen">
 
-      <Sidebar
-        sidebarOpen={sidebarOpen}
-        setSidebarOpen={setSidebarOpen}
-        activeMenu={activeMenu}
-        navigate={navigate}
-        isCollapsed={isCollapsed}
-        setIsCollapsed={setIsCollapsed}
-      />
+      {/* BACKGROUND */}
+      <GlobalBackground />
 
-      <div
-        className={`min-h-screen transition-all duration-300 ${
-          sidebarOpen
-            ? (isCollapsed ? "md:ml-[76px]" : "md:ml-[250px]")
-            : ""
-        }`}
-      >
+      {/* DASHBOARD CONTENT */}
+      <div className="relative z-10 min-h-screen">
 
-        <main className="p-3 sm:p-6">
-          <Outlet />
-        </main>
+        <Sidebar
+          sidebarOpen={sidebarOpen}
+          setSidebarOpen={setSidebarOpen}
+          activeMenu={activeMenu}
+          navigate={navigate}
+          isCollapsed={isCollapsed}
+          setIsCollapsed={setIsCollapsed}
+        />
 
+        <div
+          className={`min-h-screen transition-all duration-300 ${
+            sidebarOpen
+              ? isCollapsed
+                ? "md:ml-[76px]"
+                : "md:ml-[250px]"
+              : ""
+          }`}
+        >
+
+          <Navbar
+            sidebarOpen={sidebarOpen}
+            setSidebarOpen={setSidebarOpen}
+            globalSearch={globalSearch}
+            setGlobalSearch={setGlobalSearch}
+            openAddShop={openAddShop}
+            navigate={navigate}
+            notificationOpen={notificationOpen}
+            setNotificationOpen={setNotificationOpen}
+            lowStockProducts={lowStockProducts}
+            profileOpen={profileOpen}
+            setProfileOpen={setProfileOpen}
+          />
+
+          <main className="p-3 sm:p-6">
+            <Outlet />
+          </main>
+
+        </div>
       </div>
     </div>
   );
@@ -185,10 +221,19 @@ function App() {
 
       <Route element={<DashboardRoutes />}>
 
+        {/* ADMIN USER DASHBOARD */}
+        <Route
+          path="/shop-dashboard"
+          element={<AdminDashboardRoute />}
+        />
+
+        {/* SUPER ADMIN ROUTES */}
+
         <Route
           path="/shop-dashboard"
           element={<Admindashboard />}
         />
+
 
         <Route element={<SuperAdminDashboard />}>
 
@@ -199,12 +244,12 @@ function App() {
 
           <Route
             path="/companies"
-            element={<CompanyRoute />}
+            element={<CompanyManagement />}
           />
 
           <Route
             path="/shops"
-            element={<ShopRoute />}
+            element={<ShopManagement />}
           />
 
           <Route
@@ -235,6 +280,17 @@ function App() {
           <Route
             path="/features"
             element={<FeatureManagement />}
+          />
+
+          <Route
+
+            path="/supports"
+            element={<SupportManagement />}
+          />
+
+          <Route
+            path="/users"
+            element={<SectionPlaceholder title="User Management" />}
           />
 
           <Route
