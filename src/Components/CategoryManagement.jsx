@@ -16,9 +16,13 @@ import {
 } from "lucide-react";
 import "./CategoryManagement.css";
 
+
+
 const CATEGORY_KEY = "smartshop_categories";
 const MENU_WIDTH = 144;
 const MENU_HEIGHT = 90;
+const PAGE_SIZE_OPTIONS = [5, 10, 25, 50];
+
 
 function readList(key) {
   try {
@@ -88,10 +92,25 @@ export default function CategoryManagement() {
 
   const menuRef = useRef(null);
   const triggerRef = useRef(null);
+  const [pageSize, setPageSize] = useState(5);
+const [currentPage, setCurrentPage] = useState(1);
+
+const totalPages = Math.max(1, Math.ceil(categories.length / pageSize));
+const safePage = Math.min(currentPage, totalPages);
+const startIndex = (safePage - 1) * pageSize;
+const paginatedCategories = categories.slice(startIndex, startIndex + pageSize);
+
 
   useEffect(() => {
     localStorage.setItem(CATEGORY_KEY, JSON.stringify(categories));
   }, [categories]);
+
+
+  useEffect(() => {
+    if (currentPage > totalPages) {
+      setCurrentPage(totalPages);
+    }
+  }, [currentPage, totalPages]);
 
   useEffect(() => {
     const handleOutsideClick = (event) => {
@@ -277,7 +296,7 @@ export default function CategoryManagement() {
                 </td>
               </tr>
             ) : (
-              categories.map((category) => (
+                            paginatedCategories.map((category) => (
                 <CategoryRow
                   key={category.id}
                   category={category}
@@ -287,10 +306,81 @@ export default function CategoryManagement() {
                   triggerRef={triggerRef}
                 />
               ))
+
             )}
           </tbody>
-        </table>
+                </table>
+
+        {categories.length > 0 && (
+          <div className="cat-pagination">
+            <div className="cat-pagination-left">
+              <span className="cat-pagination-info">
+                Showing {startIndex + 1}–{Math.min(startIndex + pageSize, categories.length)} of{" "}
+                {categories.length}
+              </span>
+              <label className="cat-page-size">
+                <span>Rows per page:</span>
+                <select
+                  value={pageSize}
+                  onChange={(e) => {
+                    setPageSize(Number(e.target.value));
+                    setCurrentPage(1);
+                    setOpenMenuId(null);
+                  }}
+                  className="cat-page-select"
+                >
+                  {PAGE_SIZE_OPTIONS.map((size) => (
+                    <option key={size} value={size}>
+                      {size}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+
+            <div className="cat-pagination-controls">
+              <button
+                type="button"
+                disabled={safePage <= 1}
+                onClick={() => {
+                  setCurrentPage((p) => Math.max(1, p - 1));
+                  setOpenMenuId(null);
+                }}
+                className="cat-page-btn"
+              >
+                Prev
+              </button>
+
+              {Array.from({ length: totalPages }, (_, idx) => idx + 1).map((page) => (
+                <button
+                  key={page}
+                  type="button"
+                  onClick={() => {
+                    setCurrentPage(page);
+                    setOpenMenuId(null);
+                  }}
+                  className={`cat-page-btn ${page === safePage ? "is-active" : ""}`}
+                >
+                  {page}
+                </button>
+              ))}
+
+              <button
+                type="button"
+                disabled={safePage >= totalPages}
+                onClick={() => {
+                  setCurrentPage((p) => Math.min(totalPages, p + 1));
+                  setOpenMenuId(null);
+                }}
+                className="cat-page-btn"
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        )}
       </div>
+
 
       {openMenuId &&
         selectedCategory &&
