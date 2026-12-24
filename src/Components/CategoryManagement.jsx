@@ -6,7 +6,9 @@ import {
   memo,
 } from "react";
 import { createPortal } from "react-dom";
+import { useNavigate } from "react-router-dom";
 import {
+  ArrowLeft,
   Plus,
   X,
   MoreVertical,
@@ -14,6 +16,7 @@ import {
   Trash2,
   Tags,
 } from "lucide-react";
+
 import "./CategoryManagement.css";
 
 
@@ -83,7 +86,9 @@ const CategoryRow = memo(function CategoryRow({
 });
 
 export default function CategoryManagement() {
+  const navigate = useNavigate();
   const [categories, setCategories] = useState(() => readList(CATEGORY_KEY));
+
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [openMenuId, setOpenMenuId] = useState(null);
@@ -259,11 +264,22 @@ const paginatedCategories = categories.slice(startIndex, startIndex + pageSize);
 
   return (
     <div className="cat-page">
-      <div className="cat-header">
-        <div>
-          <h1 className="cat-title">Category Management</h1>
-          <p className="cat-subtitle">Manage your categories</p>
+            <div className="cat-header">
+        <div className="cat-header-left">
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            aria-label="Go back"
+            className="cat-back-btn"
+          >
+            <ArrowLeft size={20} />
+          </button>
+          <div>
+            <h1 className="cat-title">Category Management</h1>
+            <p className="cat-subtitle">Manage your categories</p>
+          </div>
         </div>
+
 
         <button type="button" onClick={openAddModal} className="cat-add-btn">
           <Plus size={18} />
