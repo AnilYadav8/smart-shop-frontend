@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import './companymanagement.css';
 import STATE_CITIES from './indiancities.json';
+import Table from './Common/Table';
 
 const MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024; // 2 MB
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
@@ -69,6 +70,11 @@ export default function CompanyManagement() {
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  
+  const [currentPage , setCurrentPage]= useState(1);
+  const [rowPage , setRowPage] = useState(10);
+
+  
   const normalizedCityMap = Object.fromEntries(
     Object.entries(STATE_CITIES || {}).map(([stateKey, cityList]) => [
       stateKey.trim().toLowerCase(),
@@ -327,42 +333,25 @@ export default function CompanyManagement() {
           Add Form
         </button>
       </div>
+<div className="cm-card">
 
-      <div className="cm-card">
-        <div className="cm-subbar">Company Type Setup</div>
-        <div className="cm-table-wrap">
-          <table className="cm-table">
-            <thead>
-              <tr>
-                <th>Company</th>
-                <th>Owner</th>
-                <th>Shops</th>
-                <th>GSTIN</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {companies.length === 0 ? (
-                <tr>
-                  <td colSpan="5" className="cm-empty">
-                    No companies registered yet.
-                  </td>
-                </tr>
-              ) : (
-                companies.map((company) => (
-                  <tr key={company.id}>
-                    <td>{company.companyName}</td>
-                    <td>{company.ownerName}</td>
-                    <td>{company.shopsCount}</td>
-                    <td>{company.gstNumber || '-'}</td>
-                    <td>{company.status}</td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
+  <div className="cm-subbar">
+    Company Type Setup
+  </div>
+
+  <Table
+    columns={[
+      { key: "companyName", label: "Company Name" },
+      { key: "ownerName", label: "Owner Name" },
+      { key: "shopsCount", label: "Shops" },
+      { key: "gstNumber", label: "GSTIN" },
+      { key: "status", label: "Status" }
+    ]}
+    data={companies}
+  />
+
+</div>
+
 
       {isFormOpen && (
         <div className="cm-backdrop" onClick={handleCloseForm}>

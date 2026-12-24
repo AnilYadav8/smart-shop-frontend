@@ -1,0 +1,44 @@
+
+.cm-table-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 15px;
+  flex-wrap: wrap;
+}
+
+.cm-table-controls select {
+  padding: 7px 10px;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  margin: 0 5px;
+}
+
+.cm-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 18px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.cm-page-buttons {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cm-page-buttons button {
+  padding: 7px 14px;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  background: white;
+  cursor: pointer;
+}
+
+.cm-page-buttons button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
