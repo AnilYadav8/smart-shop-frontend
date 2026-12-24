@@ -1,8 +1,14 @@
-import React, { useState } from "react";
-import { FolderTree, Plus, X } from "lucide-react";
+import { useCallback, useEffect, useRef, useState, memo } from "react";
+import { createPortal } from "react-dom";
+import { FolderTree, MoreVertical, Pencil, Plus, Trash2, X } from "lucide-react";
 import "./SubcategoryManagement.css";
 
-const CATEGORY_OPTIONS = [
+const SUBCATEGORY_KEY = "smartshop_subcategories";
+const CATEGORY_KEY = "smartshop_categories";
+const MENU_WIDTH = 144;
+const MENU_HEIGHT = 90;
+
+const FALLBACK_CATEGORIES = [
   "Electronics",
   "Groceries",
   "Apparel",
@@ -10,22 +16,169 @@ const CATEGORY_OPTIONS = [
   "Personal Care",
 ];
 
+function readList(key) {
+  try {
+    const data = JSON.parse(localStorage.getItem(key) || "[]");
+    return Array.isArray(data) ? data : [];
+  } catch {
+    return [];
+  }
+}
+
+function getCategoryOptions() {
+  const stored = readList(CATEGORY_KEY)
+    .map((item) => item?.name)
+    .filter(Boolean);
+  return stored.length > 0 ? stored : FALLBACK_CATEGORIES;
+}
+
+const SubcategoryRow = memo(function SubcategoryRow({
+  row,
+  isOpen,
+  onToggleStatus,
+  onMenuToggle,
+  triggerRef,
+}) {
+  const active = row.status === "Active";
+
+  return (
+    <tr>
+      <td>{row.category}</td>
+      <td className="subcat-strong">{row.name}</td>
+      <td>
+        <div className="subcat-status-group">
+          <button
+            type="button"
+            role="switch"
+            aria-checked={active}
+            onClick={() => onToggleStatus(row.id)}
+            className={`subcat-switch ${active ? "is-active" : ""}`}
+          >
+            <span className="subcat-switch-thumb" />
+          </button>
+          <span className={`subcat-status-label ${active ? "is-active" : ""}`}>
+            {active ? "Active" : "Inactive"}
+          </span>
+        </div>
+      </td>
+      <td className="subcat-align-right">
+        <button
+          ref={isOpen ? triggerRef : null}
+          type="button"
+          aria-label="Subcategory actions"
+          aria-expanded={isOpen}
+          onClick={(e) => onMenuToggle(row.id, e)}
+          className="subcat-menu-btn"
+        >
+          <MoreVertical size={18} />
+        </button>
+      </td>
+    </tr>
+  );
+});
+
+
 export default function SubcategoryManagement() {
-  const [subcategories, setSubcategories] = useState([]);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [category, setCategory] = useState("");
-  const [subcategoryName, setSubcategoryName] = useState("");
-  const [error, setError] = useState("");
+  const [subcategories, setSubcategories] = useState(() => readList(SUBCATEGORY_KEY));
+const [isModalOpen, setIsModalOpen] = useState(false);
+const [editingId, setEditingId] = useState(null);
+const [openMenuId, setOpenMenuId] = useState(null);
+const [menuPosition, setMenuPosition] = useState({ top: 0, left: 0 });
+const [category, setCategory] = useState("");
+const [subcategoryName, setSubcategoryName] = useState("");
+const [error, setError] = useState("");
+
+const menuRef = useRef(null);
+const triggerRef = useRef(null);
+const categoryOptions = getCategoryOptions();
+
+useEffect(() => {
+  localStorage.setItem(SUBCATEGORY_KEY, JSON.stringify(subcategories));
+}, [subcategories]);
+
+useEffect(() => {
+  const handleOutsideClick = (event) => {
+    if (
+      menuRef.current?.contains(event.target) ||
+      triggerRef.current?.contains(event.target)
+    ) {
+      return;
+    }
+    setOpenMenuId(null);
+  };
+
+  const handleEscape = (event) => {
+    if (event.key === "Escape") {
+      setOpenMenuId(null);
+    }
+  };
+
+  document.addEventListener("mousedown", handleOutsideClick);
+  document.addEventListener("keydown", handleEscape);
+  return () => {
+    document.removeEventListener("mousedown", handleOutsideClick);
+    document.removeEventListener("keydown", handleEscape);
+  };
+}, []);
+
+
+    const handleMenuToggle = useCallback(
+    (id, event) => {
+      if (openMenuId === id) {
+        setOpenMenuId(null);
+        return;
+      }
+
+      const rect = event.currentTarget.getBoundingClientRect();
+      let left = Math.max(
+        8,
+        Math.min(rect.right - MENU_WIDTH, window.innerWidth - MENU_WIDTH - 8)
+      );
+      let top = rect.bottom + 4;
+
+      if (top + MENU_HEIGHT > window.innerHeight - 8) {
+        top = rect.top - MENU_HEIGHT - 4;
+      }
+      top = Math.max(8, Math.min(top, window.innerHeight - MENU_HEIGHT - 8));
+
+      setMenuPosition({ top, left });
+      setOpenMenuId(id);
+    },
+    [openMenuId]
+  );
+
+  const toggleStatus = useCallback((id) => {
+    setSubcategories((prev) =>
+      prev.map((item) =>
+        item.id === id
+          ? { ...item, status: item.status === "Active" ? "Inactive" : "Active" }
+          : item
+      )
+    );
+  }, []);
 
   const openModal = () => {
-    setCategory(CATEGORY_OPTIONS[0] || "");
+    setEditingId(null);
+    setCategory(categoryOptions[0] || "");
     setSubcategoryName("");
     setError("");
+    setOpenMenuId(null);
     setIsModalOpen(true);
   };
 
+  const openEditModal = useCallback((row) => {
+    if (row.status !== "Active") return;
+    setEditingId(row.id);
+    setCategory(row.category || "");
+    setSubcategoryName(row.name || "");
+    setError("");
+    setOpenMenuId(null);
+    setIsModalOpen(true);
+  }, []);
+
   const closeModal = () => {
     setIsModalOpen(false);
+    setEditingId(null);
     setError("");
   };
 
@@ -41,21 +194,36 @@ export default function SubcategoryManagement() {
       return;
     }
 
-    setSubcategories((prev) => [
-      ...prev,
-      {
-        id: `SUB-${Date.now()}`,
-        category,
-        name: trimmedName,
-        status: "Active",
-      },
-    ]);
+    if (editingId) {
+      setSubcategories((prev) =>
+        prev.map((item) =>
+          item.id === editingId ? { ...item, category, name: trimmedName } : item
+        )
+      );
+    } else {
+      setSubcategories((prev) => [
+        ...prev,
+        {
+          id: crypto.randomUUID ? crypto.randomUUID() : `SUB-${Date.now()}`,
+          category,
+          name: trimmedName,
+          status: "Active",
+        },
+      ]);
+    }
     closeModal();
   };
 
-  const handleDelete = (id) => {
-    setSubcategories((prev) => prev.filter((item) => item.id !== id));
-  };
+  const handleDelete = useCallback((row) => {
+    if (row.status !== "Active") return;
+    if (!window.confirm(`Delete subcategory "${row.name}"?`)) return;
+
+    setSubcategories((prev) => prev.filter((item) => item.id !== row.id));
+    setOpenMenuId(null);
+  }, []);
+
+  const selectedRow = subcategories.find((item) => item.id === openMenuId);
+
 
   return (
     <div className="subcat-page">
@@ -94,29 +262,58 @@ export default function SubcategoryManagement() {
                   </div>
                 </td>
               </tr>
-            ) : (
+                        ) : (
               subcategories.map((row) => (
-                <tr key={row.id}>
-                  <td>{row.category}</td>
-                  <td className="subcat-strong">{row.name}</td>
-                  <td>
-                    <span className="subcat-badge">{row.status}</span>
-                  </td>
-                  <td className="subcat-align-right">
-                    <button
-                      type="button"
-                      className="subcat-delete-btn"
-                      onClick={() => handleDelete(row.id)}
-                    >
-                      Delete
-                    </button>
-                  </td>
-                </tr>
+                <SubcategoryRow
+                  key={row.id}
+                  row={row}
+                  isOpen={openMenuId === row.id}
+                  onToggleStatus={toggleStatus}
+                  onMenuToggle={handleMenuToggle}
+                  triggerRef={triggerRef}
+                />
               ))
             )}
+
           </tbody>
         </table>
       </div>
+      
+            {openMenuId &&
+        selectedRow &&
+        createPortal(
+          <div
+            ref={menuRef}
+            style={{
+              top: menuPosition.top,
+              left: menuPosition.left,
+              width: MENU_WIDTH,
+            }}
+            className="subcat-menu-portal"
+          >
+            <button
+              type="button"
+              disabled={selectedRow.status !== "Active"}
+              onClick={() => openEditModal(selectedRow)}
+              className="subcat-menu-item"
+            >
+              <Pencil size={15} />
+              Edit
+            </button>
+
+            <button
+              type="button"
+              disabled={selectedRow.status !== "Active"}
+              onClick={() => handleDelete(selectedRow)}
+              className="subcat-menu-item subcat-menu-item--danger"
+            >
+              <Trash2 size={15} />
+              Delete
+            </button>
+          </div>,
+          document.body
+        )}
+
 
       {isModalOpen && (
         <div
@@ -130,8 +327,9 @@ export default function SubcategoryManagement() {
             <div className="subcat-modal-header">
               <div>
                 <h2 id="add-subcat-title" className="subcat-modal-title">
-                  Add Subcategory
+                  {editingId ? "Edit Subcategory" : "Add Subcategory"}
                 </h2>
+
                 <p className="subcat-modal-sub">
                   Enter subcategory details below.
                 </p>
@@ -157,11 +355,12 @@ export default function SubcategoryManagement() {
                     className="subcat-control"
                   >
                     <option value="">Select category</option>
-                    {CATEGORY_OPTIONS.map((opt) => (
+                                        {categoryOptions.map((opt) => (
                       <option key={opt} value={opt}>
                         {opt}
                       </option>
                     ))}
+
                   </select>
                 </div>
 
@@ -189,8 +388,9 @@ export default function SubcategoryManagement() {
                   Cancel
                 </button>
                 <button type="submit" className="subcat-save-btn">
-                  Save Subcategory
+                  {editingId ? "Update Subcategory" : "Save Subcategory"}
                 </button>
+
               </div>
             </form>
           </div>
