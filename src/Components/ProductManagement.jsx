@@ -218,6 +218,22 @@ export default function ProductManagement() {
   const [selectedBrands, setSelectedBrands] = useState([]);
   const [openDropdown, setOpenDropdown] = useState(null); // "category" | "brand" | null
   const [searchQuery, setSearchQuery] = useState("");
+  const [products, setProducts] = useState(INITIAL_PRODUCTS);
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [formError, setFormError] = useState("");
+  const [productForm, setProductForm] = useState({
+    id: "",
+    name: "",
+    category: CATEGORY_OPTIONS[0],
+    subcategory: "",
+    brand: BRAND_OPTIONS[0],
+    unit: "Piece",
+    variants: "",
+    stock: "",
+    price: "",
+    status: "Active",
+  });
+
 
   const categoryRef = useRef(null);
   const brandRef = useRef(null);
@@ -253,14 +269,14 @@ export default function ProductManagement() {
       );
     return categoryMatch && brandMatch && searchMatch;
   };
-
-  const filteredProducts = useMemo(
+const filteredProducts = useMemo(
     () =>
-      INITIAL_PRODUCTS.filter((row) =>
+      products.filter((row) =>
         matchesFilters(row.category, row.brand, [row.id, row.name, row.subcategory])
       ),
-    [selectedCategories, selectedBrands, searchQuery]
+    [products, selectedCategories, selectedBrands, searchQuery]
   );
+
 
   const filteredCategories = useMemo(
     () =>
@@ -317,11 +333,67 @@ export default function ProductManagement() {
 
   const hasActiveFilters =
     selectedCategories.length > 0 || selectedBrands.length > 0 || searchQuery.trim() !== "";
+const clearAllFilters = () => {
+  setSelectedCategories([]);
+  setSelectedBrands([]);
+  setSearchQuery("");
+};
 
-  const clearAllFilters = () => {
-    setSelectedCategories([]);
-    setSelectedBrands([]);
-    setSearchQuery("");
+const openAddModal = () => {
+    setFormError("");
+    setProductForm({
+      id: `PRD-${101 + products.length}`,
+      name: "",
+      category: CATEGORY_OPTIONS[0],
+      subcategory: "",
+      brand: BRAND_OPTIONS[0],
+      unit: "Piece",
+      variants: "",
+      stock: "",
+      price: "",
+      status: "Active",
+    });
+    setIsAddModalOpen(true);
+  };
+
+  const closeAddModal = () => {
+    setIsAddModalOpen(false);
+    setFormError("");
+  };
+
+  const handleProductChange = (e) => {
+    const { name, value } = e.target;
+    setProductForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleAddProductSubmit = (e) => {
+    e.preventDefault();
+
+    if (!productForm.id.trim() || !productForm.name.trim() || !productForm.price.trim()) {
+      setFormError("SKU, Product Name, and Price are required.");
+      return;
+    }
+
+    const numericStock = Number(productForm.stock || 0);
+    const formattedPrice = productForm.price.trim().startsWith("₹")
+      ? productForm.price.trim()
+      : `₹${productForm.price.trim()}`;
+
+    const newProduct = {
+      id: productForm.id.trim(),
+      name: productForm.name.trim(),
+      category: productForm.category,
+      subcategory: productForm.subcategory.trim() || "-",
+      brand: productForm.brand,
+      unit: productForm.unit.trim() || "Piece",
+      variants: productForm.variants.trim() || "-",
+      stock: Number.isNaN(numericStock) ? 0 : numericStock,
+      price: formattedPrice,
+      status: productForm.status,
+    };
+
+    setProducts((prev) => [newProduct, ...prev]);
+    closeAddModal();
   };
 
   return (
@@ -335,10 +407,7 @@ export default function ProductManagement() {
           </p>
         </div>
 
-        <button type="button" className="pm-primary-btn">
-          <Plus size={16} />
-          <span>Add {NAV_TABS.find((t) => t.id === activeTab)?.label}</span>
-        </button>
+        
       </div>
 
       {/* Navbar Box: Left tabs + Right multi-select Category & Brand filters */}
@@ -436,18 +505,34 @@ export default function ProductManagement() {
               Reset filters
             </button>
           )}
+          
         </div>
+        
 
-        <div className="pm-search-box">
-          <Search size={15} className="pm-search-icon" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={`Search ${activeTab}...`}
-            className="pm-search-input"
-          />
+       <div className="pm-toolbar-right">
+          <button
+            type="button"
+            className="pm-primary-btn"
+            onClick={openAddModal}
+          >
+            <Plus size={16} />
+            <span>Add {NAV_TABS.find((t) => t.id === activeTab)?.label}</span>
+          </button>
+
+          <div className="pm-search-box">
+            <Search size={15} className="pm-search-icon" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={`Search ${activeTab}...`}
+              className="pm-search-input"
+            />
+          </div>
         </div>
+        
+        
+        
       </div>
 
       {/* Section Content Table */}
@@ -688,6 +773,188 @@ export default function ProductManagement() {
           </div>
         )}
       </div>
+      {isAddModalOpen && (
+        <div className="pm-modal-overlay" onClick={closeAddModal}>
+          <div
+            className="pm-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="add-product-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="pm-modal-header">
+              <button
+                type="button"
+                className="pm-modal-close"
+                onClick={closeAddModal}
+                aria-label="Close modal"
+              >
+                <X size={18} />
+              </button>
+              <div>
+                
+                <h2 id="add-product-title" className="pm-modal-title">
+                  Add New Product
+                </h2>
+                <p className="pm-modal-subtitle">
+                  Enter product details to add it to your inventory.
+                </p>
+              </div>
+              
+            </div>
+
+            <form className="pm-modal-form" onSubmit={handleAddProductSubmit}>
+              {formError && <div className="pm-form-error">{formError}</div>}
+
+              <div className="pm-form-grid">
+                <div className="pm-form-group">
+                  <label htmlFor="pm-sku">SKU *</label>
+                  <input
+                    id="pm-sku"
+                    name="id"
+                    type="text"
+                    placeholder="e.g. PRD-106"
+                    value={productForm.id}
+                    onChange={handleProductChange}
+                  />
+                </div>
+
+                <div className="pm-form-group">
+                  <label htmlFor="pm-name">Product Name *</label>
+                  <input
+                    id="pm-name"
+                    name="name"
+                    type="text"
+                    placeholder="Enter product name"
+                    value={productForm.name}
+                    onChange={handleProductChange}
+                  />
+                </div>
+
+                <div className="pm-form-group">
+                  <label htmlFor="pm-category">Category</label>
+                  <select
+                    id="pm-category"
+                    name="category"
+                    value={productForm.category}
+                    onChange={handleProductChange}
+                  >
+                    {CATEGORY_OPTIONS.map((cat) => (
+                      <option key={cat} value={cat}>
+                        {cat}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="pm-form-group">
+                  <label htmlFor="pm-subcategory">Subcategory</label>
+                  <input
+                    id="pm-subcategory"
+                    name="subcategory"
+                    type="text"
+                    placeholder="e.g. Grains"
+                    value={productForm.subcategory}
+                    onChange={handleProductChange}
+                  />
+                </div>
+
+                <div className="pm-form-group">
+                  <label htmlFor="pm-brand">Brand</label>
+                  <select
+                    id="pm-brand"
+                    name="brand"
+                    value={productForm.brand}
+                    onChange={handleProductChange}
+                  >
+                    {BRAND_OPTIONS.map((brand) => (
+                      <option key={brand} value={brand}>
+                        {brand}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="pm-form-group">
+                  <label htmlFor="pm-unit">Unit</label>
+                  <input
+                    id="pm-unit"
+                    name="unit"
+                    type="text"
+                    placeholder="Piece, Kg, Bottle..."
+                    value={productForm.unit}
+                    onChange={handleProductChange}
+                  />
+                </div>
+
+                <div className="pm-form-group">
+                  <label htmlFor="pm-variants">Variants</label>
+                  <input
+                    id="pm-variants"
+                    name="variants"
+                    type="text"
+                    placeholder="e.g. 5kg, 10kg or S, M, L"
+                    value={productForm.variants}
+                    onChange={handleProductChange}
+                  />
+                </div>
+
+                <div className="pm-form-group">
+                  <label htmlFor="pm-stock">Stock</label>
+                  <input
+                    id="pm-stock"
+                    name="stock"
+                    type="number"
+                    min="0"
+                    placeholder="0"
+                    value={productForm.stock}
+                    onChange={handleProductChange}
+                  />
+                </div>
+
+                <div className="pm-form-group">
+                  <label htmlFor="pm-price">Price (₹) *</label>
+                  <input
+                    id="pm-price"
+                    name="price"
+                    type="text"
+                    placeholder="e.g. 499"
+                    value={productForm.price}
+                    onChange={handleProductChange}
+                  />
+                </div>
+
+                <div className="pm-form-group">
+                  <label htmlFor="pm-status">Status</label>
+                  <select
+                    id="pm-status"
+                    name="status"
+                    value={productForm.status}
+                    onChange={handleProductChange}
+                  >
+                    <option value="Active">Active</option>
+                    <option value="Low Stock">Low Stock</option>
+                    <option value="Out of Stock">Out of Stock</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="pm-modal-footer">
+                <button
+                  type="button"
+                  className="pm-secondary-btn"
+                  onClick={closeAddModal}
+                >
+                  Cancel
+                </button>
+                <button type="submit" className="pm-primary-btn">
+                  Save Product
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
