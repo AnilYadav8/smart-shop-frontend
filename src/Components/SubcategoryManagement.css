@@ -460,3 +460,33 @@
   opacity: 0.45;
   cursor: not-allowed;
 }
+
+.subcat-header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.subcat-back-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 6px;
+  background-color: #ea580c;
+  color: #ffffff;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.subcat-back-btn:hover {
+  background-color: #c2410c;
+}
+
+.subcat-back-btn:active {
+  transform: scale(0.97);
+}
+
