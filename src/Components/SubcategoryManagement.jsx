@@ -1,6 +1,16 @@
 import { useCallback, useEffect, useRef, useState, memo } from "react";
 import { createPortal } from "react-dom";
-import { FolderTree, MoreVertical, Pencil, Plus, Trash2, X } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import {
+  ArrowLeft,
+  FolderTree,
+  MoreVertical,
+  Pencil,
+  Plus,
+  Trash2,
+  X,
+} from "lucide-react";
+
 import "./SubcategoryManagement.css";
 
 const SUBCATEGORY_KEY = "smartshop_subcategories";
@@ -79,7 +89,9 @@ const SubcategoryRow = memo(function SubcategoryRow({
 
 
 export default function SubcategoryManagement() {
+  const navigate = useNavigate();
   const [subcategories, setSubcategories] = useState(() => readList(SUBCATEGORY_KEY));
+
 const [isModalOpen, setIsModalOpen] = useState(false);
 const [editingId, setEditingId] = useState(null);
 const [openMenuId, setOpenMenuId] = useState(null);
@@ -242,11 +254,22 @@ useEffect(() => {
 
   return (
     <div className="subcat-page">
-      <div className="subcat-header">
-        <div>
-          <h1 className="subcat-title">Subcategory Management</h1>
-          <p className="subcat-subtitle">Manage your subcategories</p>
+            <div className="subcat-header">
+        <div className="subcat-header-left">
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            aria-label="Go back"
+            className="subcat-back-btn"
+          >
+            <ArrowLeft size={15} strokeWidth={2.25} />
+          </button>
+          <div>
+            <h1 className="subcat-title">Subcategory Management</h1>
+            <p className="subcat-subtitle">Manage your subcategories</p>
+          </div>
         </div>
+
 
         <button type="button" className="subcat-primary-btn" onClick={openModal}>
           <Plus size={16} />
