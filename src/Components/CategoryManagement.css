@@ -416,19 +416,24 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  background-color: #ffffff;
-  color: #334155;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 6px;
+  background-color: #ea580c;
+  color: #ffffff;
   cursor: pointer;
   flex-shrink: 0;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition: background-color 0.2s ease, transform 0.15s ease;
 }
 
+
 .cat-back-btn:hover {
-  background-color: #f1f5f9;
-  color: #0f172a;
+  background-color: #c2410c;
 }
+
+.cat-back-btn:active {
+  transform: scale(0.97);
+}
+
 

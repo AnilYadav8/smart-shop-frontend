@@ -272,7 +272,8 @@ const paginatedCategories = categories.slice(startIndex, startIndex + pageSize);
             aria-label="Go back"
             className="cat-back-btn"
           >
-            <ArrowLeft size={20} />
+                        <ArrowLeft size={15} strokeWidth={2.25} />
+
           </button>
           <div>
             <h1 className="cat-title">Category Management</h1>
