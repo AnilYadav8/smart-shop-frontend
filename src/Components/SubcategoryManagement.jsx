@@ -7,7 +7,7 @@ const SUBCATEGORY_KEY = "smartshop_subcategories";
 const CATEGORY_KEY = "smartshop_categories";
 const MENU_WIDTH = 144;
 const MENU_HEIGHT = 90;
-
+const PAGE_SIZE_OPTIONS = [5, 10, 25, 50];
 const FALLBACK_CATEGORIES = [
   "Electronics",
   "Groceries",
@@ -90,11 +90,26 @@ const [error, setError] = useState("");
 
 const menuRef = useRef(null);
 const triggerRef = useRef(null);
+const [pageSize, setPageSize] = useState(5);
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const totalPages = Math.max(1, Math.ceil(subcategories.length / pageSize));
+  const safePage = Math.min(currentPage, totalPages);
+  const startIndex = (safePage - 1) * pageSize;
+  const paginatedSubcategories = subcategories.slice(
+    startIndex,
+    startIndex + pageSize
+  );
 const categoryOptions = getCategoryOptions();
 
 useEffect(() => {
   localStorage.setItem(SUBCATEGORY_KEY, JSON.stringify(subcategories));
 }, [subcategories]);
+useEffect(() => {
+    if (currentPage > totalPages) {
+      setCurrentPage(totalPages);
+    }
+  }, [currentPage, totalPages]);
 
 useEffect(() => {
   const handleOutsideClick = (event) => {
@@ -263,7 +278,7 @@ useEffect(() => {
                 </td>
               </tr>
                         ) : (
-              subcategories.map((row) => (
+                            paginatedSubcategories.map((row) => (
                 <SubcategoryRow
                   key={row.id}
                   row={row}
@@ -273,11 +288,87 @@ useEffect(() => {
                   triggerRef={triggerRef}
                 />
               ))
+
             )}
 
           </tbody>
-        </table>
+                </table>
+
+        {subcategories.length > 0 && (
+          <div className="subcat-pagination">
+            <div className="subcat-pagination-left">
+              <span className="subcat-pagination-info">
+                Showing {startIndex + 1}–
+                {Math.min(startIndex + pageSize, subcategories.length)} of{" "}
+                {subcategories.length}
+              </span>
+              <label className="subcat-page-size">
+                <span>Rows per page:</span>
+                <select
+                  value={pageSize}
+                  onChange={(e) => {
+                    setPageSize(Number(e.target.value));
+                    setCurrentPage(1);
+                    setOpenMenuId(null);
+                  }}
+                  className="subcat-page-select"
+                >
+                  {PAGE_SIZE_OPTIONS.map((size) => (
+                    <option key={size} value={size}>
+                      {size}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+
+            <div className="subcat-pagination-controls">
+              <button
+                type="button"
+                disabled={safePage <= 1}
+                onClick={() => {
+                  setCurrentPage((p) => Math.max(1, p - 1));
+                  setOpenMenuId(null);
+                }}
+                className="subcat-page-btn"
+              >
+                Prev
+              </button>
+
+              {Array.from({ length: totalPages }, (_, idx) => idx + 1).map(
+                (page) => (
+                  <button
+                    key={page}
+                    type="button"
+                    onClick={() => {
+                      setCurrentPage(page);
+                      setOpenMenuId(null);
+                    }}
+                    className={`subcat-page-btn ${
+                      page === safePage ? "is-active" : ""
+                    }`}
+                  >
+                    {page}
+                  </button>
+                )
+              )}
+
+              <button
+                type="button"
+                disabled={safePage >= totalPages}
+                onClick={() => {
+                  setCurrentPage((p) => Math.min(totalPages, p + 1));
+                  setOpenMenuId(null);
+                }}
+                className="subcat-page-btn"
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        )}
       </div>
+
       
             {openMenuId &&
         selectedRow &&
