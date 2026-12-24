@@ -11,7 +11,6 @@ import {
 const superAdminMenu = [
   { name: "Company Management", icon: Building2, group: "Main" },
   { name: "User Management", icon: Users, group: "Management" },
-
   { name: "Subscriptions", icon: CreditCard, group: "Management" },
   { name: "Payment Management", icon: CreditCard, group: "Management" },
  
