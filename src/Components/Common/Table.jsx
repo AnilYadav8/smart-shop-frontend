@@ -18,11 +18,16 @@ function Table({ columns, data }) {
     const valueA = a[sortBy] || "";
     const valueB = b[sortBy] || "";
 
-    if (sortOrder === "asc") {
-      return String(valueA).localeCompare(String(valueB));
-    } else {
-      return String(valueB).localeCompare(String(valueA));
+    if (!isNaN(valueA) && !isNaN(valueB)) {
+      return sortOrder=="asc"?
+      Number(valueA)-Number(valueB) 
+      : Number(valueB)-Number(valueA);
     }
+      return sortOrder =="asc" ?
+      String(valueA).localeCompare(String(valueB))
+    
+      : String(valueB).localeCompare(String(valueA));
+    
 
   });
 
@@ -36,7 +41,7 @@ function Table({ columns, data }) {
     endIndex
   );
 
-  const totalPages = Math.ceil( data.length / rowPage);
+  const totalPages = Math.ceil( sortedData.length / rowPage);
 
   return (
     <div>
@@ -59,6 +64,7 @@ function Table({ columns, data }) {
             <option value="10">10</option>
             <option value="25">25</option>
             <option value="50">50</option>
+            <option value="100">100</option>
           </select>
 
           {/* <span> entries</span> */}
@@ -90,7 +96,7 @@ function Table({ columns, data }) {
             <option value="desc">Z to A</option>
           </select>
         </div>
-
+ 
       </div>
 
       {/* Table */}
@@ -101,9 +107,31 @@ function Table({ columns, data }) {
           <thead>
             <tr>
               {columns.map((column) => (
-                <th key={column.key}>
-                  {column.label}
-                </th>
+                <th
+  key={column.key}
+  onClick={() => {
+    if (sortBy === column.key) {
+      setSortOrder(sortOrder === "asc" ? "desc" : "asc");
+    } else {
+      setSortBy(column.key);
+      setSortOrder("asc");
+    }
+
+    setCurrentPage(1);
+  }}
+>
+  {column.label}
+
+  <span className="sort-icon">
+    <span className={`sort-up ${
+      sortBy === column.key && sortOrder === "asc" ? "active" : ""
+    }`}>▲</span>
+
+    <span className={`sort-down ${
+      sortBy === column.key && sortOrder === "desc" ? "active" : ""
+    }`}>▼</span>
+  </span>
+</th>
               ))}
             </tr>
           </thead>
@@ -141,9 +169,9 @@ function Table({ columns, data }) {
         <div className="cm-pagination">
 
           <span>
-            Showing {startIndex + 1} to{" "}
-            {Math.min(startIndex + rowPage, data.length)}
-            {" "}of {data.length} companies
+            Showing {sortedData.length===0?0: startIndex+1} to{" "}
+            {Math.min(startIndex + rowPage, sortedData.length)}
+            {" "}of {sortedData.length} companies
           </span>
 
           <div className="cm-page-buttons">
